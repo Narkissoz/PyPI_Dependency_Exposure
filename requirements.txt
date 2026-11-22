@@ -1,0 +1,17 @@
+# Download (extract.py) and verification (checks/verify_download.py)
+google-cloud-bigquery>=3.25
+google-cloud-bigquery-storage>=2.25
+pyarrow>=17
+
+# Figures and notebook (figures.py, Analysis.ipynb)
+pandas>=2.2
+matplotlib>=3.9
+
+# Registry control (checks/stage1/check_registry.py)
+packaging>=24
+
+# Spark analysis (analysis/run_spark.py, checks/replay_spark.py); needs a Java 17+ JDK with JAVA_HOME set
+pyspark>=4.0
+
+# Optional: GCS export path (extract.py --write-to)
+# google-cloud-storage>=2.18

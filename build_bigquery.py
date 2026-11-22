@@ -7,8 +7,9 @@ outputs=json.loads((root/'analysis/outputs.json').read_text())
 stamp="TIMESTAMP('2026-10-12 21:01:01.783976+00')"
 def temp(name,query):
     return 'CREATE TEMP TABLE '+name+' AS\n'+query+';\n'
+study=json.loads((root/'conf/study.json').read_text())
 def sql(name):
-    return (root/'sql'/f'{name}.sql').read_text().replace('@system',"'PYPI'").replace('@snapshot',stamp)
+    return (root/'sql'/f'{name}.sql').read_text().replace('@system',"'PYPI'").replace('@snapshot',stamp).replace('@releases',str(study['study_releases']))
 pieces=["-- Fixed snapshot verified against the public Snapshots catalog. GoogleSQL.",
         "ASSERT (SELECT COUNT(*)=1 AND MIN(Time)="+stamp+" FROM `bigquery-public-data.deps_dev_v1.Snapshots` WHERE DATE(Time)='2026-10-12') AS 'Unexpected snapshot';"]
 for name in ['versions','annotations','dependencies','advisories','repos']:

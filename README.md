@@ -16,9 +16,21 @@ Open `report/Final_Report.pdf` for the research paper and `report/Presentation.p
 
 ## Spark and Parquet path
 
-The reported full-cohort execution used BigQuery and the successful independent replay used Python sets. The proposal's Spark implementation is supplied separately. The local environment blocked the Python-to-JVM socket, so no Spark performance or output is reported. With PySpark 4.0.1 and Java 17+ available, use `python checks/replay_spark.py` to run the archived nine-package sample and verify its four change classes.
+The reported full-cohort execution used BigQuery and the successful independent replay used Python sets. The report includes no Spark performance or output, because the original environment blocked the Python-to-JVM socket. `python checks/replay_spark.py` runs the archived nine-package sample on Spark and verifies its four change classes. After the report, it reproduced `checks/pilot_pairs.csv` with PySpark 4.3.0 on Java 21.
 
-For a full Parquet run, install google-cloud-bigquery and google-cloud-storage and authenticate to the team project. Run `python extract.py` for the snapshot lookup and estimates. Use `python extract.py --write-to gs://BUCKET/FRESH_PREFIX` to write the normalized shards into an existing compatible bucket. Run `spark-submit analysis/run_spark.py INPUT_PREFIX NEW_OUTPUT_DIRECTORY` on a configured Spark environment. For GCS input, install a compatible GCS connector or first copy the folders to local storage. The full Spark replay and GCS export were not executed for this report.
+### Download the inputs as local Parquet
+
+1. In a Python 3.10+ environment managed however you prefer, run `pip install -r requirements.txt`. Spark also needs a Java 17+ JDK with `JAVA_HOME` set.
+2. Authenticate with an account that can run BigQuery jobs in the team project: install the Google Cloud CLI and run `gcloud auth application-default login`.
+3. `python extract.py` looks up the snapshot and prints dry-run estimates for the five queries without downloading anything.
+4. `python extract.py --out data/raw` runs the same five queries as the full study (`sql/versions.sql`, `annotations`, `dependencies`, `advisories`, `repos`) and streams each result through the BigQuery Storage Read API into `data/raw/2026-10-12/<table>/part-NNNNN.parquet`. `manifest.json` in that folder records rows, file checksums, job IDs and bytes billed per table. If a run stops, rerun the same command: finished tables are skipped and the interrupted one starts over. `--tables dependencies repos` downloads a subset. The dependencies table keeps the five highest stable releases per package (`download_releases` in `conf/study.json`, override with `--releases N`), while the full study used the highest two (`study_releases`), so later analyses can compare more release pairs. The five-release download is about 1 GB, with 41,106,533 dependency rows.
+5. `python checks/verify_download.py data/raw/2026-10-12` checks the files against the manifest. Row counts for versions, annotations, advisories and repos must equal `results/volume.csv` from the full study. The dependencies count is compared with `results/volume.csv` for a two-release download and with `checks/expected_counts.json` for five, so every teammate's copy is identical.
+
+`data/` is ignored by git. Offline tests for the download and verification code: `python -m unittest discover -s tests`.
+
+### Spark
+
+Run `spark-submit analysis/run_spark.py data/raw/2026-10-12 NEW_OUTPUT_DIRECTORY` on a configured Spark environment. Local mode runs with `pip install pyspark` and a JDK. If Spark warns that the hostname resolves to a loopback address, as it does on WSL, set `SPARK_LOCAL_IP=127.0.0.1`. `python extract.py --write-to gs://BUCKET/FRESH_PREFIX` remains available to export into a bucket instead, for example for Dataproc. The full Spark replay was not executed for this report.
 
 ## Result dictionary
 

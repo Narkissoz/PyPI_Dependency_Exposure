@@ -5,6 +5,9 @@ __pycache__/
 venv/
 .env
 
+# Downloaded inputs (python extract.py --out data/raw)
+data/
+
 # Local Spark runs and exports
 spark-warehouse/
 metastore_db/
