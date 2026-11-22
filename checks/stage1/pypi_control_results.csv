@@ -1,0 +1,4 @@
+package,registry_versions,prerelease_versions,stable_versions,highest_stable,preceding_stable,text_sort_highest_stable,latest_day,versions_on_latest_day
+defusedxml,13,6,7,0.7.1,0.7.0,0.7.1,2023-09-29,1
+pytz-deprecation-shim,2,0,2,0.1.0.post0,0.1.0,0.1.0.post0,2020-06-17,2
+toml,16,0,16,0.10.2,0.10.1,0.9.6,2020-11-01,1

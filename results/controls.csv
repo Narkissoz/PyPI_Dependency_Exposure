@@ -1,0 +1,7 @@
+name,version,pos,processed,error
+defusedxml,0.7.1,1,True,False
+defusedxml,0.7.0,2,True,False
+pytz-deprecation-shim,0.1.0.post0,1,True,False
+pytz-deprecation-shim,0.1.0,2,True,False
+toml,0.10.2,1,True,False
+toml,0.10.1,2,True,False

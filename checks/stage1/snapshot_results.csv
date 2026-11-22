@@ -1,0 +1,4 @@
+snapshot_count,snapshot_at,package,inventory_rows,stable_versions,duplicate_version_rows,missing_selection_fields,tied_selected_ordinal,expected_highest,highest_stable,expected_preceding,preceding_stable,check_status
+1,2026-10-12 21:01:01.783976 UTC,defusedxml,13,7,0,0,false,0.7.1,0.7.1,0.7.0,0.7.0,MATCH
+1,2026-10-12 21:01:01.783976 UTC,pytz-deprecation-shim,2,2,0,0,false,0.1.0.post0,0.1.0.post0,0.1.0,0.1.0,MATCH
+1,2026-10-12 21:01:01.783976 UTC,toml,17,16,0,1,false,0.10.2,0.10.2,0.10.1,0.10.1,MISSING_SELECTION_FIELDS

@@ -1,0 +1,16 @@
+{
+  "audit": "SELECT pos, COUNT(*) AS selected,SUM(resolved) AS resolved,SUM(CASE WHEN resolved=1 AND missing=0 THEN 1 ELSE 0 END) AS complete,SUM(CASE WHEN resolved=1 AND missing>0 THEN 1 ELSE 0 END) AS incomplete_lookup,SUM(CASE WHEN processed AND error THEN 1 ELSE 0 END) AS failed,SUM(CASE WHEN resolved=1 AND dep_count=0 THEN 1 ELSE 0 END) AS zero_deps,SUM(CASE WHEN processed IS NULL OR error IS NULL THEN 1 ELSE 0 END) AS unknown_status FROM coverage GROUP BY pos ORDER BY pos",
+  "inventory": "SELECT COUNT(*) AS versions,COUNT(DISTINCT name) AS packages,SUM(CASE WHEN stable THEN 1 ELSE 0 END) AS stable_versions,SUM(CASE WHEN stable IS NULL OR (stable AND ordinal IS NULL) THEN 1 ELSE 0 END) AS missing_selection FROM versions",
+  "licenses": "SELECT COALESCE(NULLIF(licenses,''),'Missing') AS license_expression,COUNT(*) AS roots FROM roots WHERE pos=1 GROUP BY COALESCE(NULLIF(licenses,''),'Missing') ORDER BY roots DESC,license_expression LIMIT 20",
+  "profile": "SELECT COUNT(*) AS roots,SUM(deprecated) AS deprecated,SUM(CASE WHEN published IS NULL THEN 1 ELSE 0 END) AS missing_publication_date,MIN(published) AS earliest_publication,MAX(published) AS latest_publication FROM roots WHERE pos=1",
+  "advisory_join": "SELECT COUNT(*) AS annotation_rows,SUM(CASE WHEN m.canonical IS NULL THEN 1 ELSE 0 END) AS unlinked_rows FROM annotations a LEFT JOIN alias_map m ON a.source=m.source AND a.id=m.id",
+  "q1_top": "SELECT name,dependents,degree_rank FROM degrees_ranked ORDER BY degree_rank LIMIT 100",
+  "q1_concentration": "SELECT COUNT(*) AS targets, SUM(dependents) AS edges,SUM(CASE WHEN (degree_rank-1)*100<n_targets THEN 1 ELSE 0 END) AS top_targets,SUM(CASE WHEN (degree_rank-1)*100<n_targets THEN dependents ELSE 0 END) AS top_edges FROM degrees_ranked",
+  "q2_exposure": "SELECT COUNT(*) AS denominator,SUM(self_hit) AS root_self,SUM(direct_hit) AS direct,SUM(deep_hit) AS deep,SUM(CASE WHEN n_advisories>0 THEN 1 ELSE 0 END) AS any_layer FROM flags WHERE pos=1",
+  "q2_overlap": "SELECT self_hit,direct_hit,deep_hit,COUNT(*) AS roots FROM flags WHERE pos=1 GROUP BY self_hit,direct_hit,deep_hit ORDER BY self_hit,direct_hit,deep_hit",
+  "q3_reach": "SELECT * FROM reach ORDER BY reached DESC,advisory",
+  "q4_changes": "SELECT change_class,COUNT(*) AS pairs FROM pairs GROUP BY change_class ORDER BY change_class",
+  "q4_profiles": "SELECT CASE WHEN previous_dep_count=0 THEN '0' WHEN previous_dep_count<=5 THEN '1-5' WHEN previous_dep_count<=20 THEN '6-20' ELSE '21+' END AS previous_dependencies,change_class,COUNT(*) AS pairs FROM pairs GROUP BY CASE WHEN previous_dep_count=0 THEN '0' WHEN previous_dep_count<=5 THEN '1-5' WHEN previous_dep_count<=20 THEN '6-20' ELSE '21+' END,change_class",
+  "q4_examples": "SELECT * FROM (SELECT p.*,ROW_NUMBER() OVER(PARTITION BY change_class ORDER BY CASE WHEN previous_advisories+n_advisories>0 THEN 0 ELSE 1 END,name) AS example_index FROM pairs p) t WHERE example_index<=3 ORDER BY change_class,example_index",
+  "q5_candidates": "SELECT c.*,r.review_rank,r.alternate_rank FROM review c LEFT JOIN review_ranked r ON c.name=r.name ORDER BY CASE WHEN r.review_rank IS NULL THEN 1 ELSE 0 END,r.review_rank,c.name"
+}

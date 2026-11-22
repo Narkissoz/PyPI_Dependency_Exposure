@@ -1,0 +1,22 @@
+{
+  "project": "pypi-dep-exposure-6513",
+  "snapshot_day": "2026-10-12",
+  "system": "PYPI",
+  "location": "US",
+  "per_query_max_bytes": 50000000000,
+  "review_candidates": 100,
+  "score_weights": {
+    "base": [
+      0.5,
+      0.25,
+      0.15,
+      0.1
+    ],
+    "sensitivity": [
+      0.35,
+      0.35,
+      0.2,
+      0.1
+    ]
+  }
+}

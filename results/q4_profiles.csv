@@ -1,0 +1,16 @@
+previous_dependencies,change_class,pairs
+0,unchanged,206464
+21+,reduced,4211
+6-20,unchanged,130812
+1-5,unchanged,94700
+6-20,reduced,2433
+1-5,reduced,936
+0,introduced,1842
+21+,unchanged,127511
+6-20,introduced,1211
+6-20,mixed,279
+21+,introduced,2098
+21+,mixed,887
+1-5,introduced,555
+1-5,mixed,97
+0,reduced,49

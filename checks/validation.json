@@ -1,0 +1,19 @@
+{
+  "engine": "Python set operations",
+  "packages": 9,
+  "compared_change_classes": [
+    "introduced",
+    "mixed",
+    "reduced",
+    "unchanged"
+  ],
+  "matched_version_pairs": 3,
+  "lookup_misses": 0,
+  "input_rows": {
+    "lookup": 214,
+    "catalog": 25637,
+    "versions": 412,
+    "edges": 376
+  },
+  "seconds": 0.458
+}

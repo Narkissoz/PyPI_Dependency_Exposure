@@ -1,0 +1,13 @@
+name,latest,previous,dep_count,previous_dep_count,n_advisories,previous_advisories,n_affected_deps,previous_affected_deps,max_cvss,previous_max_cvss,added,removed,change_class,example_index
+0xpwn,0.1.1,0.1.0,59,64,17,0,1,0,9.8,,17,0,introduced,1
+2keys,0.5.1,0.5.0,18,0,66,0,7,0,9.8,,66,0,introduced,2
+31,2.3.0,2.2.0,5,0,2,0,1,0,6.3,,2,0,introduced,3
+3deecelltracker,1.0.1,1.0.0,16,78,18,8,1,3,8.2,10,18,8,mixed,1
+a2a-agentspeak,0.0.15,0.0.14,87,83,31,24,4,1,9.8,9.8,26,19,mixed,2
+aa-fleet,1.2.0,1.1.0,88,4,2,14,2,1,9.1,9.1,2,14,mixed,3
+360solutions-bc-mcp,0.5.8,0.5.7,35,34,0,17,0,2,,9.1,0,17,reduced,1
+a2a-acl,0.1.1,0.1.0,84,84,19,31,3,4,9.8,9.8,0,12,reduced,2
+a2connect,0.1.2,0.1.1,5,6,16,17,3,4,8.1,9.8,0,1,reduced,3
+0lever-utils,0.1.6,0.1.5,43,43,3,3,1,1,7.5,7.5,0,0,unchanged,1
+0token,0.4.0,0.3.4,93,93,13,13,1,1,,,0,0,unchanged,2
+0x-web3,4.8.2.1,4.8.2,24,23,4,4,3,3,5.9,5.9,0,0,unchanged,3
