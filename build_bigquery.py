@@ -36,10 +36,6 @@ def formula(weights):
 for name,query in views.items():
     query=query.replace('@N',str(cfg['review_candidates'])).replace('@BASE',formula(cfg['score_weights']['base'])).replace('@ALT',formula(cfg['score_weights']['sensitivity']))
     pieces.append(temp(name,query))
-outputs['key_checks']="""SELECT (SELECT COUNT(*) FROM (SELECT name,version FROM versions GROUP BY name,version HAVING COUNT(*)>1)) AS duplicate_version_keys, (SELECT COUNT(*) FROM (SELECT name,ordinal FROM ranked WHERE pos<=2 GROUP BY name,ordinal HAVING COUNT(*)>1)) AS tied_top_ordinals,(SELECT COUNT(*) FROM matched WHERE matched_name IS NULL) AS unmatched_links,(SELECT COUNT(*) FROM links) AS observed_links,(SELECT COUNT(*) FROM tags) AS version_advisory_pairs"""
-outputs['controls']="SELECT name,version,pos,processed,error FROM roots WHERE name IN ('toml','defusedxml','pytz-deprecation-shim') ORDER BY name,pos"
-outputs['severity']="SELECT CASE WHEN cvss IS NULL THEN 'Missing' WHEN cvss>=9 THEN 'Critical' WHEN cvss>=7 THEN 'High' WHEN cvss>=4 THEN 'Medium' WHEN cvss>0 THEN 'Low' ELSE 'None' END AS severity, COUNT(*) AS advisories,AVG(reached) AS mean_reach FROM reach GROUP BY severity"
-outputs['volume']="SELECT "+', '.join('(SELECT COUNT(*) FROM '+n+') AS '+n+'_rows' for n in ['versions','dependencies','annotations','advisories','repos','roots','hits','pairs'])
 # A row per output table keeps the final download compact. Local presentation sorts rows explicitly.
 parts=[f"SELECT '{name}' AS result_table,TO_JSON_STRING(ARRAY(SELECT AS STRUCT * FROM ({query}))) AS records" for name,query in outputs.items()]
 pieces.append('\nUNION ALL\n'.join(parts)+'\nORDER BY result_table;')

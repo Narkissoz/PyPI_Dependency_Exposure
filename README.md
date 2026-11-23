@@ -16,7 +16,7 @@ Open `report/Final_Report.pdf` for the research paper and `report/Presentation.p
 
 ## Spark and Parquet path
 
-The reported full-cohort execution used BigQuery and the successful independent replay used Python sets. The report includes no Spark performance or output, because the original environment blocked the Python-to-JVM socket. `python checks/replay_spark.py` runs the archived nine-package sample on Spark and verifies its four change classes. After the report, it reproduced `checks/pilot_pairs.csv` with PySpark 4.3.0 on Java 21.
+The reported full-cohort execution used BigQuery and the successful independent replay used Python sets. The report includes no Spark performance or output, because the original environment blocked the Python-to-JVM socket. The full-cohort Spark run below was added later. `python checks/replay_spark.py` runs the archived nine-package sample on Spark and verifies its four change classes. After the report, it reproduced `checks/pilot_pairs.csv` with PySpark 4.3.0 on Java 21.
 
 ### Download the inputs as local Parquet
 
@@ -26,11 +26,22 @@ The reported full-cohort execution used BigQuery and the successful independent 
 4. `python extract.py --out data/raw` runs the same five queries as the full study (`sql/versions.sql`, `annotations`, `dependencies`, `advisories`, `repos`) and streams each result through the BigQuery Storage Read API into `data/raw/2026-10-12/<table>/part-NNNNN.parquet`. `manifest.json` in that folder records rows, file checksums, job IDs and bytes billed per table. If a run stops, rerun the same command: finished tables are skipped and the interrupted one starts over. `--tables dependencies repos` downloads a subset. The dependencies table keeps the five highest stable releases per package (`download_releases` in `conf/study.json`, override with `--releases N`), while the full study used the highest two (`study_releases`), so later analyses can compare more release pairs. The five-release download is about 1 GB, with 41,106,533 dependency rows.
 5. `python checks/verify_download.py data/raw/2026-10-12` checks the files against the manifest. Row counts for versions, annotations, advisories and repos must equal `results/volume.csv` from the full study. The dependencies count is compared with `results/volume.csv` for a two-release download and with `checks/expected_counts.json` for five, so every teammate's copy is identical.
 
-`data/` is ignored by git. Offline tests for the download and verification code: `python -m unittest discover -s tests`.
+`data/` is ignored by git. Run the offline tests with `python -m unittest discover -s tests`. They cover the download and verification code and, given PySpark and a JDK, both Spark engines.
 
 ### Spark
 
-Run `spark-submit analysis/run_spark.py data/raw/2026-10-12 NEW_OUTPUT_DIRECTORY` on a configured Spark environment. Local mode runs with `pip install pyspark` and a JDK. If Spark warns that the hostname resolves to a loopback address, as it does on WSL, set `SPARK_LOCAL_IP=127.0.0.1`. `python extract.py --write-to gs://BUCKET/FRESH_PREFIX` remains available to export into a bucket instead, for example for Dataproc. The full Spark replay was not executed for this report.
+`analysis/run_spark.py` runs the full study on the downloaded tables. It writes one CSV per result table into a new folder, with the same names and columns as `results/`, plus `runtime.json` with the time spent per table. `checks/compare_results.py` then compares every table with the BigQuery results:
+
+```
+python analysis/run_spark.py data/raw/2026-10-12 data/spark/dataframe --driver-memory 16g
+python checks/compare_results.py data/spark/dataframe
+```
+
+`--engine` selects the implementation. `dataframe` (the default) runs `analysis/pipeline.py`, which is written with the DataFrame API. `sql` runs the Spark SQL in `analysis/views.json` and `analysis/outputs.json`; `build_bigquery.py` compiles the same SQL into `sql/full_study.sql`. Both engines read only the dependencies of the two releases the study compares, even from a five-release download. `--driver-memory` applies when the script is started with `python`; with `spark-submit`, pass the option to `spark-submit` itself.
+
+Local mode needs only the pip package and a JDK. If Spark warns that the hostname resolves to a loopback address, as it does on WSL, set `SPARK_LOCAL_IP=127.0.0.1`. `python extract.py --write-to gs://BUCKET/FRESH_PREFIX` can still export the inputs into a bucket instead, for example for Dataproc.
+
+On 2026-11-22 both engines reproduced all 18 tables of `results/`, using Spark 4.3.0 in local mode with 32 cores and a 16 GB driver. The DataFrame engine took 100 seconds and the SQL engine 82 seconds; each figure is a single run.
 
 ## Result dictionary
 
