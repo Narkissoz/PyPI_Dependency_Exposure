@@ -4,7 +4,25 @@ CS-GY 6513-E Big Data, Fall 2026. Guoqing Yu, Huiping Zhou and Haohan Liang.
 
 ## Read or present
 
-`FINDINGS.md` states the current conclusions of the study and the extended analyses in plain text. Open `report/Final_Report.pdf` for the research paper and `report/Presentation.pdf` for the widescreen presentation. Each CSV under `results/` is an observed result from the team project. The report describes the snapshot cohort and limitations.
+`FINDINGS.md` states the current conclusions of the study and the extended analyses in plain text, with the numbers behind each. Each CSV under `results/` is an observed result from the team project.
+
+`report/Final_Report.pdf` and `report/Presentation.pdf` are the earlier report and slides. They describe the BigQuery study (Q1 to Q5), the snapshot cohort and its limitations, but predate the Spark runs and the extended analyses; their statement that Spark was not run no longer holds.
+
+## Repository layout
+
+| Path | Contents |
+| --- | --- |
+| `sql/`, `build_bigquery.py` | The BigQuery study: per-table queries and the compiled script `sql/full_study.sql` |
+| `extract.py` | Downloads the five input tables from BigQuery to local Parquet |
+| `analysis/pipeline.py`, `analysis/run_spark.py` | The study in Spark (DataFrame engine; `views.json` and `outputs.json` hold the Spark SQL engine) |
+| `analysis/extended.py`, `analysis/run_extended.py` | Extended analyses on five releases per package |
+| `analysis/benchmark.py` | Spark run time by number of cores |
+| `analysis/aliases.py`, `analysis/unpack.py` | Advisory alias merging; unpacking the archived BigQuery export |
+| `checks/` | Validation: pilot replays, download verification, Spark vs BigQuery comparison, extended checks, Stage 1 registry control |
+| `tests/` | Offline unit tests on a synthetic snapshot |
+| `results/`, `results/extended/`, `results/benchmark/` | Result tables of the study, the extended analyses and the benchmark |
+| `figures.py`, `Analysis.ipynb`, `figures/` | The four study charts |
+| `conf/study.json` | Snapshot, release counts, PageRank and scoring parameters |
 
 ## Reproduce the delivered findings
 
@@ -16,7 +34,7 @@ CS-GY 6513-E Big Data, Fall 2026. Guoqing Yu, Huiping Zhou and Haohan Liang.
 
 ## Spark and Parquet path
 
-The reported full-cohort execution used BigQuery and the successful independent replay used Python sets. The report includes no Spark performance or output, because the original environment blocked the Python-to-JVM socket. The full-cohort Spark run below was added later. `python checks/replay_spark.py` runs the archived nine-package sample on Spark and verifies its four change classes. After the report, it reproduced `checks/pilot_pairs.csv` with PySpark 4.3.0 on Java 21.
+The study tables in `results/` were computed in BigQuery and checked with an independent Python replay of nine packages. The Spark path below recomputes all of them from a local Parquet download and matches them exactly. (The earlier report has no Spark results because its environment blocked the Python-to-JVM socket.) `python checks/replay_spark.py` runs the archived nine-package sample on Spark and verifies its four change classes; it reproduces `checks/pilot_pairs.csv` with PySpark 4.3.0 on Java 21.
 
 ### Download the inputs as local Parquet
 
@@ -33,7 +51,7 @@ The reported full-cohort execution used BigQuery and the successful independent 
 `analysis/run_spark.py` runs the full study on the downloaded tables. It writes one CSV per result table into a new folder, with the same names and columns as `results/`, plus `runtime.json` with the time spent per table. `checks/compare_results.py` then compares every table with the BigQuery results:
 
 ```
-python analysis/run_spark.py data/raw/2026-10-12 data/spark/dataframe --driver-memory 16g
+python analysis/run_spark.py data/raw/2026-10-12 data/spark/dataframe --driver-memory 12g
 python checks/compare_results.py data/spark/dataframe
 ```
 
@@ -41,7 +59,7 @@ python checks/compare_results.py data/spark/dataframe
 
 Local mode needs only the pip package and a JDK. If Spark warns that the hostname resolves to a loopback address, as it does on WSL, set `SPARK_LOCAL_IP=127.0.0.1`. `python extract.py --write-to gs://BUCKET/FRESH_PREFIX` can still export the inputs into a bucket instead, for example for Dataproc.
 
-On 2026-11-22 both engines reproduced all 18 tables of `results/`, using Spark 4.3.0 in local mode with 32 cores and a 16 GB driver. The DataFrame engine took 100 seconds and the SQL engine 82 seconds; each figure is a single run.
+On 2026-12-10 both engines reproduced all 18 tables of `results/`, using Spark 4.3.0 in local mode with 32 cores and a 12 GB driver. The DataFrame engine took 70 seconds and the SQL engine 67 seconds; each figure is a single run. (The first runs, on 2026-11-22 with a 16 GB driver, took 100 and 82 seconds.)
 
 ### Extended analyses
 
@@ -52,7 +70,7 @@ python analysis/run_extended.py data/raw/2026-10-12 --driver-memory 12g
 python checks/check_extended.py
 ```
 
-The first command writes the tables below to `results/extended/`, which is tracked in git so they can be read without Spark. The second checks the parts that overlap the study: the latest release pair must reproduce Q4, the latest exposure Q2, the direct dependents Q1 and the review ranking by direct dependents Q5. It also checks that PageRank converged and sums to 1, that exposure split by advisory kind is consistent with the total, and that the ecosystem tables add up to the inventory. The full run took about three minutes on the setup above, most of it in PageRank.
+The first command writes the tables below to `results/extended/`, which is tracked in git so they can be read without Spark. The second checks the parts that overlap the study: the latest release pair must reproduce Q4, the latest exposure Q2, the direct dependents Q1 and the review ranking by direct dependents Q5. It also checks that PageRank converged and sums to 1, that exposure split by advisory kind is consistent with the total, and that the ecosystem tables add up to the inventory. The full run took 193 seconds on the setup above, including 78 PageRank iterations.
 
 - **Release trend** (`trend_exposure`, `trend_changes`): exposure by release position (1 is the highest stable release) and advisory changes between each release and the one before it. Cohort `all` uses every complete release. Cohort `balanced` keeps only packages whose five highest releases are all complete, so every position describes the same 319,629 packages.
 - **Influence** (`influence_top`, `influence_agreement`, `pagerank_summary`): PageRank on the study's direct-dependency graph of latest releases (damping 0.85; packages without dependencies spread their rank evenly), and transitive dependents, meaning latest releases that reach a package at any depth. These are compared with the study's direct dependents by top-k overlap and Spearman correlation over the 91,950 Q1 targets.
@@ -84,6 +102,12 @@ On 2026-12-10 the DataFrame engine took 386 seconds on 1 core, 219 on 2, 133 on 
 | q3_reach, severity | One row per canonical advisory observed on a direct or deeper dependency, with distinct downstream package count. Maximum available CVSS v3 across aliases. |
 | q4_changes, q4_profiles, q4_examples | Paired releases with complete coverage in both versions. Counts by set change, predecessor dependency-count band and three deterministic examples per class. |
 | q5_candidates | Top 100 direct dependency targets. Baseline and alternate weights are in conf/study.json. Empty rank means evidence for the score was incomplete. Stars, forks and issues appear only for a unique linked repository and are contextual. |
+| extended/trend_exposure, extended/trend_changes | Exposure by release position (1 = highest stable) and change classes between consecutive positions, for cohort `all` (every complete release) and `balanced` (packages whose five highest releases are all complete). |
+| extended/influence_top, extended/influence_agreement, extended/pagerank_summary | Direct dependents, transitive dependents and PageRank with a rank by each, for every package in the top 100 of any measure; top-k overlaps and Spearman correlations between measures over the Q1 targets; PageRank convergence. |
+| extended/review_by_measure | Q5's review score with the reliance signal taken from each measure; measure `direct` equals q5_candidates. |
+| extended/exposure_by_kind, extended/changes_by_kind | Q2 exposure and Q4 change classes for all advisories, vulnerabilities only and malicious-package reports only (OSV `MAL-` IDs). |
+| extended/releases_by_month, extended/advisories_by_year, extended/exposure_by_age, extended/ecosystem_summary | Versions and new packages per UTC month; canonical advisories by year of first disclosure with severity, reach and malicious-package counts; exposure of complete latest releases by publication year; totals the checks reconcile against. |
+| benchmark/scaling, benchmark/environment | Spark run time, speedup and parallel efficiency by number of local cores, whether each run matched all 18 tables, and the machine the runs used. |
 
 ## Run provenance
 
