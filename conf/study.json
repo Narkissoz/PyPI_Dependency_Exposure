@@ -6,6 +6,11 @@
   "per_query_max_bytes": 50000000000,
   "study_releases": 2,
   "download_releases": 5,
+  "pagerank": {
+    "damping": 0.85,
+    "max_iterations": 200,
+    "tolerance": 1e-09
+  },
   "review_candidates": 100,
   "score_weights": {
     "base": [

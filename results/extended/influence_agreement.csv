@@ -1,0 +1,4 @@
+measure_a,measure_b,top10_overlap,top100_overlap,top1000_overlap,spearman,packages
+direct,pagerank,7,69,838,0.6979284250166232,91950
+direct,transitive,2,50,663,0.8869976298718112,91950
+transitive,pagerank,5,72,724,0.6437090138178985,91950

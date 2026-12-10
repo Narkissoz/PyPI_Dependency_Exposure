@@ -1,0 +1,21 @@
+{
+  "spark": "4.3.0",
+  "cores": 32,
+  "releases": 5,
+  "seconds": 192.7,
+  "before_writing": 143.91,
+  "outputs": {
+    "trend_exposure": 6.3,
+    "trend_changes": 15.89,
+    "influence_top": 0.13,
+    "influence_agreement": 2.99,
+    "pagerank_summary": 2.97,
+    "review_by_measure": 3.3,
+    "exposure_by_kind": 5.56,
+    "changes_by_kind": 4.11,
+    "releases_by_month": 3.25,
+    "advisories_by_year": 0.33,
+    "exposure_by_age": 1.02,
+    "ecosystem_summary": 2.94
+  }
+}

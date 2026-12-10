@@ -26,7 +26,7 @@ The reported full-cohort execution used BigQuery and the successful independent 
 4. `python extract.py --out data/raw` runs the same five queries as the full study (`sql/versions.sql`, `annotations`, `dependencies`, `advisories`, `repos`) and streams each result through the BigQuery Storage Read API into `data/raw/2026-10-12/<table>/part-NNNNN.parquet`. `manifest.json` in that folder records rows, file checksums, job IDs and bytes billed per table. If a run stops, rerun the same command: finished tables are skipped and the interrupted one starts over. `--tables dependencies repos` downloads a subset. The dependencies table keeps the five highest stable releases per package (`download_releases` in `conf/study.json`, override with `--releases N`), while the full study used the highest two (`study_releases`), so later analyses can compare more release pairs. The five-release download is about 1 GB, with 41,106,533 dependency rows.
 5. `python checks/verify_download.py data/raw/2026-10-12` checks the files against the manifest. Row counts for versions, annotations, advisories and repos must equal `results/volume.csv` from the full study. The dependencies count is compared with `results/volume.csv` for a two-release download and with `checks/expected_counts.json` for five, so every teammate's copy is identical.
 
-`data/` is ignored by git. Run the offline tests with `python -m unittest discover -s tests`. They cover the download and verification code and, given PySpark and a JDK, both Spark engines.
+`data/` is ignored by git. Run the offline tests with `python -m unittest discover -s tests`. They cover the download and verification code and, given PySpark and a JDK, both Spark engines and the extended analyses.
 
 ### Spark
 
@@ -37,11 +37,40 @@ python analysis/run_spark.py data/raw/2026-10-12 data/spark/dataframe --driver-m
 python checks/compare_results.py data/spark/dataframe
 ```
 
-`--engine` selects the implementation. `dataframe` (the default) runs `analysis/pipeline.py`, which is written with the DataFrame API. `sql` runs the Spark SQL in `analysis/views.json` and `analysis/outputs.json`; `build_bigquery.py` compiles the same SQL into `sql/full_study.sql`. Both engines read only the dependencies of the two releases the study compares, even from a five-release download. `--driver-memory` applies when the script is started with `python`; with `spark-submit`, pass the option to `spark-submit` itself.
+`--engine` selects the implementation. `dataframe` (the default) runs `analysis/pipeline.py`, which is written with the DataFrame API. `sql` runs the Spark SQL in `analysis/views.json` and `analysis/outputs.json`; `build_bigquery.py` compiles the same SQL into `sql/full_study.sql`. Both engines read only the dependencies of the two releases the study compares, even from a five-release download. `--driver-memory` and `--master` (for example `local[8]`) apply when the script is started with `python`; with `spark-submit`, pass these options to `spark-submit` itself.
 
 Local mode needs only the pip package and a JDK. If Spark warns that the hostname resolves to a loopback address, as it does on WSL, set `SPARK_LOCAL_IP=127.0.0.1`. `python extract.py --write-to gs://BUCKET/FRESH_PREFIX` can still export the inputs into a bucket instead, for example for Dataproc.
 
 On 2026-11-22 both engines reproduced all 18 tables of `results/`, using Spark 4.3.0 in local mode with 32 cores and a 16 GB driver. The DataFrame engine took 100 seconds and the SQL engine 82 seconds; each figure is a single run.
+
+### Extended analyses
+
+`analysis/extended.py` goes beyond the published study, using all five downloaded releases per package. It reuses the study's DataFrame steps, so the selection, coverage and advisory rules are the same:
+
+```
+python analysis/run_extended.py data/raw/2026-10-12 --driver-memory 12g
+python checks/check_extended.py
+```
+
+The first command writes the tables below to `results/extended/`, which is tracked in git so they can be read without Spark. The second checks the parts that overlap the study: the latest release pair must reproduce Q4, the latest exposure Q2, the direct dependents Q1 and the review ranking by direct dependents Q5. It also checks that PageRank converged and sums to 1, that exposure split by advisory kind is consistent with the total, and that the ecosystem tables add up to the inventory. The full run took about three minutes on the setup above, most of it in PageRank.
+
+- **Release trend** (`trend_exposure`, `trend_changes`): exposure by release position (1 is the highest stable release) and advisory changes between each release and the one before it. Cohort `all` uses every complete release. Cohort `balanced` keeps only packages whose five highest releases are all complete, so every position describes the same 319,629 packages.
+- **Influence** (`influence_top`, `influence_agreement`, `pagerank_summary`): PageRank on the study's direct-dependency graph of latest releases (damping 0.85; packages without dependencies spread their rank evenly), and transitive dependents, meaning latest releases that reach a package at any depth. These are compared with the study's direct dependents by top-k overlap and Spearman correlation over the 91,950 Q1 targets.
+- **Review sensitivity** (`review_by_measure`): Q5's review score recomputed three times, taking the candidates and the reliance signal from direct dependents (which reproduces `q5_candidates`), transitive dependents or PageRank. The other signals and the weights are the study's.
+- **Advisory kinds** (`exposure_by_kind`, `changes_by_kind`): Q2's exposure and Q4's change classes recomputed with malicious-package reports separated from vulnerabilities. A canonical advisory counts as a malicious-package report when one of its records has an OSV `MAL-` ID or alias.
+- **Ecosystem** (`releases_by_month`, `advisories_by_year`, `exposure_by_age`, `ecosystem_summary`): versions published per month, canonical advisories by year of first disclosure with their severity and reach, and the exposure of complete latest releases by the year they were published.
+
+### Scaling benchmark
+
+`analysis/benchmark.py` times the study's Spark run with different numbers of local cores. Each run is a separate `run_spark.py` process with master `local[N]`; its tables are checked with `compare_results.py` and then deleted:
+
+```
+python analysis/benchmark.py data/raw/2026-10-12 --cores 1 2 4 8 16 32 --driver-memory 12g
+```
+
+It writes `results/benchmark/scaling.csv` (Spark and wall-clock seconds, speedup and parallel efficiency against the fewest cores, whether all tables matched) and `results/benchmark/environment.json`. `--engines dataframe sql` times both engines and `--repeat` runs each setting more than once.
+
+On 2026-12-10 the DataFrame engine took 386 seconds on 1 core, 219 on 2, 133 on 4, 86 on 8, 69 on 16 and 66 on 32 (WSL 2, 32 logical CPUs, 23.5 GB of memory, 12 GB driver; one run each). Every run reproduced all 18 tables. The speedup is 4.5 times on 8 cores and levels off at about 6 times beyond 16 cores; the runs were not profiled to see which steps stop scaling.
 
 ## Result dictionary
 

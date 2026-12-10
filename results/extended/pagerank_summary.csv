@@ -1,0 +1,2 @@
+nodes,edges,dangling,damping,iterations,last_change,converged,pagerank_total
+517096,2282894,25457,0.85,78,8.795902721232444e-10,True,0.9999999999999828

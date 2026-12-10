@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-10",
+  "spark": "4.3.0",
+  "python": "3.12.16",
+  "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "logical_cpus": 32,
+  "memory_gb": 23.5,
+  "driver_memory": "12g",
+  "raw": "data/raw/2026-10-12"
+}

@@ -43,17 +43,16 @@ def load_inputs(spark, raw, releases):
 def alias_map(spark, advisories):
     """One canonical advisory ID and the highest CVSS per group of linked aliases (25k records, on the driver)."""
     records = advisories.select('source', 'id', 'aliases', 'cvss').collect()
-    rows = [(source, aid, canonical, None if score is None else float(score))  # max(0, 0.0) is the int 0
-            for source, aid, canonical, score in canonicalize(records)]
-    return spark.createDataFrame(rows, 'source string, id string, canonical string, score double')
+    return spark.createDataFrame(canonicalize(records), 'source string, id string, canonical string, score double')
 
 
-def select_roots(versions):
-    """ranked and roots: number stable versions per package from the highest ordinal; keep the top two."""
+def select_roots(versions, releases=2):
+    """ranked and roots: number stable versions per package from the highest ordinal (pos 1 is the
+    highest) and keep the top `releases`; the study keeps two."""
     ranked = (versions.where(F.col('stable') & F.col('ordinal').isNotNull())
               .withColumn('pos', F.row_number().over(
                   Window.partitionBy('name').orderBy(F.col('ordinal').desc(), 'version'))))
-    roots = (ranked.where(F.col('pos') <= 2)
+    roots = (ranked.where(F.col('pos') <= releases)
              .withColumn('resolved', flag(F.col('processed') & ~F.col('error'))))
     return ranked, roots
 
@@ -140,16 +139,18 @@ def advisory_reach(hits):
             .groupBy('advisory').agg(F.countDistinct('name').alias('reached'), F.max('score').alias('cvss')))
 
 
-def release_pairs(flags, hits):
-    """pair_ids, changes and pairs: advisories added or removed between the previous and latest release."""
-    pair_ids = hits.groupBy('name', 'advisory').agg(F.max(flag(F.col('pos') == 1)).alias('latest'),
-                                                    F.max(flag(F.col('pos') == 2)).alias('previous'))
+def release_pairs(flags, hits, newer=1, older=2):
+    """pair_ids, changes and pairs: advisories added or removed between two releases of a package.
+    The study compares pos 2 (previous) with pos 1 (latest); the trend analysis also compares 3 with 2,
+    and so on. Columns keep the study's names: `latest` is the newer release, `previous` the older."""
+    pair_ids = hits.groupBy('name', 'advisory').agg(F.max(flag(F.col('pos') == newer)).alias('latest'),
+                                                    F.max(flag(F.col('pos') == older)).alias('previous'))
     changes = pair_ids.groupBy('name').agg(F.sum(flag(F.col('latest') > F.col('previous'))).alias('added'),
                                            F.sum(flag(F.col('previous') > F.col('latest'))).alias('removed'))
     kept = ['version', 'dep_count', 'n_advisories', 'n_affected_deps', 'max_cvss']
-    previous = flags.where(F.col('pos') == 2).select('name', *[F.col(c).alias('prev_' + c) for c in kept])
+    previous = flags.where(F.col('pos') == older).select('name', *[F.col(c).alias('prev_' + c) for c in kept])
     added, removed = F.col('added'), F.col('removed')
-    return (flags.where(F.col('pos') == 1).join(previous, 'name').join(changes, 'name', 'left')
+    return (flags.where(F.col('pos') == newer).join(previous, 'name').join(changes, 'name', 'left')
             .select('name', F.col('version').alias('latest'), F.col('prev_version').alias('previous'),
                     'dep_count', F.col('prev_dep_count').alias('previous_dep_count'),
                     'n_advisories', F.col('prev_n_advisories').alias('previous_advisories'),
@@ -195,10 +196,12 @@ def single_row(**counts):
     return reduce(lambda a, b: a.crossJoin(b), [df.agg(rows().alias(name)) for name, df in counts.items()])
 
 
-def results(spark, tables, cfg):
-    versions, dependencies, annotations, advisories, repos = (tables[t] for t in TABLES)
+def stages(spark, tables, releases=2):
+    """The intermediate tables shared by the study and the extended analyses, for the top `releases`
+    stable versions of each package. Tables used more than once are cached."""
+    versions, dependencies, annotations, advisories = (tables[t] for t in TABLES[:4])
     aliases = alias_map(spark, advisories)
-    ranked, roots = select_roots(versions)
+    ranked, roots = select_roots(versions, releases)
     roots = roots.persist()
     links, matched = resolve_links(roots, dependencies, versions)
     links = links.persist()
@@ -207,6 +210,16 @@ def results(spark, tables, cfg):
     tags = tag_advisories(annotations, aliases).persist()
     hits = find_hits(eligible, links, tags).persist()
     flags = exposure_flags(eligible, hits).persist()
+    return dict(aliases=aliases, ranked=ranked, roots=roots, links=links, matched=matched, coverage=coverage,
+                eligible=eligible, tags=tags, hits=hits, flags=flags)
+
+
+def results(spark, tables, cfg):
+    """The 18 result tables of the study (results/), named as in analysis/outputs.json."""
+    versions, dependencies, annotations, advisories, repos = (tables[t] for t in TABLES)
+    s = stages(spark, tables, cfg['study_releases'])
+    aliases, ranked, roots, links, matched, coverage, tags, hits, flags = (
+        s[k] for k in ['aliases', 'ranked', 'roots', 'links', 'matched', 'coverage', 'tags', 'hits', 'flags'])
     degrees_ranked = dependents(links).persist()
     reach = advisory_reach(hits)
     pairs = release_pairs(flags, hits).persist()

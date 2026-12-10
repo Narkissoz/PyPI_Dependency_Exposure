@@ -60,6 +60,7 @@ def main():
     ap.add_argument('output', type=Path, help='new folder for the result CSVs')
     ap.add_argument('--engine', choices=ENGINES, default='dataframe', help='implementation to run (default: dataframe)')
     ap.add_argument('--driver-memory', help='Spark driver memory such as 16g, when started with python rather than spark-submit')
+    ap.add_argument('--master', help='Spark master such as local[8], when started with python rather than spark-submit')
     a = ap.parse_args()
     cfg = json.loads((ROOT/'conf/study.json').read_text())
     manifest = Path(a.raw)/'manifest.json'
@@ -69,6 +70,8 @@ def main():
     builder = SparkSession.builder.appName(f'PyPI historical exposure ({a.engine})').config('spark.sql.session.timeZone', 'UTC')
     if a.driver_memory:
         builder = builder.config('spark.driver.memory', a.driver_memory)
+    if a.master:
+        builder = builder.master(a.master)
     spark = builder.getOrCreate()
     start = time.perf_counter()
     try:

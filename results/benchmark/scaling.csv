@@ -1,0 +1,7 @@
+engine,cores,repeat,spark_seconds,wall_seconds,speedup,efficiency,tables_match
+dataframe,1,1,385.96,392.61,1.0,1.0,True
+dataframe,2,1,218.73,225.83,1.765,0.882,True
+dataframe,4,1,133.22,139.73,2.897,0.724,True
+dataframe,8,1,86.08,92.24,4.484,0.56,True
+dataframe,16,1,68.54,74.59,5.631,0.352,True
+dataframe,32,1,65.59,71.74,5.884,0.184,True
