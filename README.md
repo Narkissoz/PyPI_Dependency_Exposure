@@ -4,7 +4,7 @@ CS-GY 6513-E Big Data, Fall 2026. Guoqing Yu, Huiping Zhou and Haohan Liang.
 
 ## Read or present
 
-Open `report/Final_Report.pdf` for the research paper and `report/Presentation.pdf` for the widescreen presentation. Each CSV under `results/` is an observed result from the team project. The report describes the snapshot cohort and limitations.
+`FINDINGS.md` states the current conclusions of the study and the extended analyses in plain text. Open `report/Final_Report.pdf` for the research paper and `report/Presentation.pdf` for the widescreen presentation. Each CSV under `results/` is an observed result from the team project. The report describes the snapshot cohort and limitations.
 
 ## Reproduce the delivered findings
 
