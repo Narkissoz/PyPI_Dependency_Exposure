@@ -6,6 +6,10 @@ CS-GY 6513-E Big Data, Fall 2026. Guoqing Yu, Huiping Zhou and Haohan Liang.
 
 `FINDINGS.md` states the current conclusions of the study and the extended analyses in plain text, with the numbers behind each. Each CSV under `results/` is an observed result from the team project.
 
+The web app in `web/` lets you explore the results: charts of the findings, the dependency graph with each package's exposure traced, and an ecosystem map. See [Web app](#web-app) to run it.
+
+`figures/deck/` holds one slide-sized figure per finding for the presentation. `python deck_figures.py` redraws them from `results/`.
+
 `report/Final_Report.pdf` and `report/Presentation.pdf` are the earlier report and slides. They describe the BigQuery study (Q1 to Q5), the snapshot cohort and its limitations, but predate the Spark runs and the extended analyses; their statement that Spark was not run no longer holds.
 
 ## Repository layout
@@ -94,16 +98,31 @@ On 2026-12-10 the DataFrame engine took 386 seconds on 1 core, 219 on 2, 133 on 
 
 ## Web app
 
-`web/` is a static site with three views: the findings as charts, read from the committed CSVs in `results/`; an explorable dependency graph of the 2,000 most central packages by PageRank, with a lookup for any PyPI package that shows where its exposure comes from and which packages it passes it on to; and an ecosystem map of every linked package, grouped into clusters of packages used together. There is no server: everything the site shows is computed beforehand into files under `web/public/data/` (about 190 MB, committed so the site runs straight after a clone). To rebuild them from the local Parquet download, run in this order:
+`web/` is a static site with three views: the findings as charts, read from the committed CSVs in `results/`; an explorable dependency graph of the 2,000 most central packages by PageRank, with a lookup for any PyPI package that shows where its exposure comes from and which packages it passes it on to; and an ecosystem map of every linked package, grouped into clusters of packages used together.
+
+### Run the site
+
+It needs Node.js 24 (pinned in `web/mise.toml`). The data it reads is committed, so nothing else has to run first:
+
+```
+cd web
+npm install       # once
+npm run dev       # serves http://localhost:5173
+```
+
+`npm run build` writes a static copy to `web/dist/` that any static file host can serve.
+
+### Rebuild its data
+
+There is no server or database: everything the site shows is computed beforehand into files under `web/public/data/` (about 190 MB). Rebuild them only after the analysis changes, from the local Parquet download, in this order:
 
 ```
 python analysis/export_web.py data/raw/2026-10-12 --driver-memory 14g
 python analysis/cluster_map.py
 ```
 
-The first command reuses the study's Spark stages and the extended influence measures, so the site's numbers come from the same computation as `results/`; it took about 4.5 minutes on the setup above. It also stages intermediate tables in `data/web_export/`, so `--from-staging` rebuilds the JSON without Spark, for example with a different `--nodes`. The second needs networkx and scipy but not Spark and took about a minute. Rerun it whenever the graph changes, since it also writes the cluster of each graph package.
+The first command reuses the study's Spark stages and the extended influence measures, so the site's numbers come from the same computation as `results/`; it took about 4.5 minutes on the setup above. It also stages intermediate tables in `data/web_export/`, so `--from-staging` rebuilds the JSON without Spark, for example with a different `--nodes`. The second needs networkx and scipy but not Spark and took about a minute. Rerun it whenever the graph changes, since it also writes the cluster of each graph package. Each committed rebuild adds tens of MB to the repository history, so commit new data once it has settled.
 
-The site needs Node.js (version 24 is pinned in `web/mise.toml`). In `web/`, `npm install` once, then `npm run dev` serves it at http://localhost:5173 and `npm run build` writes a static copy to `web/dist/`. 
 ## Result dictionary
 
 | Files | Observation and interpretation |
