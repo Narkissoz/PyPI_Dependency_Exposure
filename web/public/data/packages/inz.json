@@ -1,0 +1,1 @@
+[{"n":"inzen-bot","v":"0.3.7","s":"complete","d":36,"dd":0,"td":0,"r":[266680,267593,266512],"pr":8.1e-07,"e":[0,0,0],"dp":["click","rich","openai","anthropic","keyring","pyinstaller"]},{"n":"inzicht","v":"0.1.22","s":"complete","d":4,"dd":0,"td":0,"r":[266681,267594,266513],"pr":8.1e-07,"e":[0,0,0],"dp":["sqlalchemy","aiosqlite"]}]

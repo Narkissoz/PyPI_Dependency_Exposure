@@ -1,0 +1,1 @@
+[{"n":"dj11","v":"0.1.0","s":"complete","d":3,"dd":0,"td":0,"r":[185670,186776,185578],"pr":8.1e-07,"e":[0,0,0],"dp":["django"]},{"n":"dj12","v":"0.3.0","s":"complete","d":6,"dd":1,"td":1,"r":[53523,59940,46279],"pr":1.04e-06,"e":[0,0,0],"dp":["six","django","dj-database-url","django-cache-url"],"ub":["dj-authentication"]}]

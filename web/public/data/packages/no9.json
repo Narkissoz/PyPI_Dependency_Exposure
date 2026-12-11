@@ -1,0 +1,1 @@
+[{"n":"no996","v":"0.1.9","s":"complete","d":43,"dd":0,"td":0,"r":[337102,337802,336850],"pr":8.1e-07,"e":[0,0,0],"dp":["requests","pydantic","pandas","pydantic-settings","psycopg","arrow","sqlmodel","aio-pika","fastapi-structlog"]}]

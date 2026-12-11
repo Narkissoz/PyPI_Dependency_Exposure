@@ -1,0 +1,1 @@
+[{"n":"pythbase","v":"0.0.1","s":"complete","d":0,"e":[0,0,0]},{"n":"pythbot","v":"0.3.1","s":"complete","d":28,"dd":0,"td":0,"r":[398962,399418,398599],"pr":8.1e-07,"e":[0,0,0],"dp":["python-dotenv","fastapi","uvicorn","openai","anthropic","groq"]}]

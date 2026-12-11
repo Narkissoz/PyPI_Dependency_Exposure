@@ -1,0 +1,1 @@
+[{"n":"odooqtui","v":"0.0.5","s":"complete","d":2,"dd":0,"td":0,"r":[344282,344952,344014],"pr":8.1e-07,"e":[0,0,0],"dp":["pyside2"]},{"n":"odooquery","v":"0.1.0.post28","s":"complete","d":8,"dd":0,"td":0,"r":[344283,344953,344015],"pr":8.1e-07,"e":[0,0,0],"dp":["typing-extensions","pydantic","beautifulsoup4","odoorpc"]},{"n":"odooquickrun","v":"1.0.5","s":"unresolved","d":0}]

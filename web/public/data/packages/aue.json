@@ -1,0 +1,1 @@
+[{"n":"auen","v":"0.6.0","s":"complete","d":15,"dd":0,"td":0,"r":[121446,122758,121413],"pr":8.1e-07,"e":[0,0,0],"dp":["pydantic","fastapi","greenlet","aiosqlite","sqlmodel"]},{"n":"aueno-distributions","v":"0.0.2","s":"complete","d":0,"e":[0,0,0]},{"n":"auepa","v":"0.1.0","s":"complete","d":0,"e":[0,0,0]}]

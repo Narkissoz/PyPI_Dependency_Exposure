@@ -1,0 +1,1 @@
+[{"n":"q0-jobs","v":"0.1.0","s":"complete","d":20,"dd":0,"td":0,"r":[403696,404136,403325],"pr":8.1e-07,"e":[0,0,0],"dp":["google-cloud-scheduler"]},{"n":"q0t-telegram-mcp","v":"0.11.0","s":"complete","d":32,"dd":0,"td":0,"r":[403697,404137,403326],"pr":8.1e-07,"e":[0,0,0],"dp":["click","mcp","uvicorn","telethon"]}]

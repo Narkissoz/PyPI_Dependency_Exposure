@@ -1,0 +1,1 @@
+[{"n":"po4","v":"0.2.0","s":"complete","d":53,"dd":0,"td":0,"r":[369181,369729,368851],"pr":8.1e-07,"e":[0,0,0],"dp":["pandas","tqdm","setuptools","tabulate","toml","more-itertools","appdirs","biopython","docopt","xlrd","voluptuous","inform","autoprop","configurator","stepwise","autosnapgene","stepwise-mol-bio"]}]

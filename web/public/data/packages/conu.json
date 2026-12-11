@@ -1,0 +1,1 @@
+[{"n":"conu","v":"1.0.0","s":"complete","d":27,"dd":2,"td":2,"r":[30482,38764,19647],"pr":1.54e-06,"e":[0,0,0],"dp":["requests","six","pytest","docker","kubernetes"],"ub":["mockdock","noronha-dataops"]},{"n":"conundrum-sdk","v":"1.0.0","s":"complete","d":0,"e":[0,0,0]},{"n":"conutils","v":"0.1.0","s":"complete","d":0,"e":[0,0,0]}]

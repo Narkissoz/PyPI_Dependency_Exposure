@@ -5,8 +5,8 @@ __pycache__/
 venv/
 .env
 
-# Downloaded inputs (python extract.py --out data/raw)
-data/
+# Downloaded inputs (python extract.py --out data/raw) and staging; web/public/data/ is tracked
+/data/
 
 # Local Spark runs and exports
 spark-warehouse/

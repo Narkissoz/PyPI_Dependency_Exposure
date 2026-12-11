@@ -1,0 +1,1 @@
+[{"n":"so4gp","v":"1.1.1","s":"complete","d":50,"dd":0,"td":0,"r":[445629,445979,445225],"pr":8.1e-07,"e":[0,0,0],"dp":["numpy","pandas","python-dateutil","matplotlib","torch","scikit-learn","tabulate","seaborn","scikit-fuzzy"]},{"n":"so4t-api","v":"0.2.1","s":"complete","d":5,"dd":0,"td":0,"r":[445630,445980,445226],"pr":8.1e-07,"e":[0,0,0],"dp":["requests"]}]

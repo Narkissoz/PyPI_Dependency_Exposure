@@ -1,0 +1,1 @@
+[{"n":"k50-tracker-api","v":"0.0.4","s":"complete","d":0,"e":[0,0,0]},{"n":"k53certbot","v":"0.1.0","s":"complete","d":46,"dd":0,"td":0,"r":[275064,275893,274856],"pr":8.1e-07,"e":[0,0,0],"dp":["requests","loguru","docopt","kubernetes","certbot-dns-route53"]},{"n":"k5test","v":"0.10.4","s":"complete","d":0,"e":[0,0,0]}]

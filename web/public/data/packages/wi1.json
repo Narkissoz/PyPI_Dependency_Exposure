@@ -1,0 +1,1 @@
+[{"n":"wi1-bot","v":"3.7.1","s":"complete","d":43,"dd":0,"td":0,"r":[504742,504769,504114],"pr":8.1e-07,"e":[0,0,0],"dp":["requests","pydantic","pyyaml","flask","sqlalchemy","pydantic-settings","discord-py","alembic","python-json-logger","logfmter","pyarr"]}]

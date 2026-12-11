@@ -1,0 +1,1 @@
+[{"n":"prk-scraping-bib","v":"0.2.9","s":"complete","d":25,"dd":0,"td":0,"r":[374524,375060,374191],"pr":8.1e-07,"e":[0,0,0],"dp":["requests","pandas","beautifulsoup4","selenium","curl-cffi"]},{"n":"prkit","v":"0.1.1","s":"complete","d":10,"dd":0,"td":0,"r":[374525,375061,374192],"pr":8.1e-07,"e":[0,0,0],"dp":["pyside6","pynput","python-xlib"]}]

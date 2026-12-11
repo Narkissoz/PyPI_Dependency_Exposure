@@ -13,5 +13,9 @@ packaging>=24
 # Spark analysis (analysis/run_spark.py, checks/replay_spark.py); needs a Java 17+ JDK with JAVA_HOME set
 pyspark>=4.0
 
+# Ecosystem map for the web app (analysis/cluster_map.py)
+networkx>=3.3
+scipy>=1.13
+
 # Optional: GCS export path (extract.py --write-to)
 # google-cloud-storage>=2.18

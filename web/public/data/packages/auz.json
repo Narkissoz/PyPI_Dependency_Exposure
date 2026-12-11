@@ -1,0 +1,1 @@
+[{"n":"auzek","v":"0.3.1","s":"complete","d":89,"dd":0,"td":0,"r":[123986,125290,123948],"pr":8.1e-07,"e":[0,0,0],"dp":["pydantic","rich","python-dotenv","typer","pydantic-settings","langchain-core","gitpython","tenacity","pathspec","litellm","langgraph"]}]

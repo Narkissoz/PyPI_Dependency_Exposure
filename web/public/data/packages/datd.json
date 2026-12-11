@@ -1,0 +1,1 @@
+[{"n":"datda","v":"0.1.0","s":"complete","d":84,"dd":0,"td":0,"r":[176192,177322,176116],"pr":8.1e-07,"e":[0,0,0],"dp":["numpy","scipy","pillow","torch","transformers","torchvision","gradio","timm"]},{"n":"datdeptrai","v":"1.0.0","s":"complete","d":1,"dd":0,"td":0,"r":[176193,177323,176117],"pr":8.1e-07,"e":[0,0,0],"dp":["click"]}]

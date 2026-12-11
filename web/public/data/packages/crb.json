@@ -1,0 +1,1 @@
+[{"n":"crbonfree","v":"0.4.1","s":"complete","d":11,"dd":0,"td":0,"r":[166794,167952,166728],"pr":8.1e-07,"e":[0,0,0],"dp":["typing-extensions","pydantic","httpx"]},{"n":"crbutils","v":"1.0.1","s":"complete","d":10,"dd":0,"td":0,"r":[166795,167953,166729],"pr":8.1e-07,"e":[0,0,0],"dp":["numpy","scikit-learn","toml","plotly"]}]

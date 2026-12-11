@@ -1,0 +1,1 @@
+[{"n":"op3","v":"0.2.7","s":"complete","d":13,"dd":0,"td":0,"r":[347452,348116,347182],"pr":8.1e-07,"e":[0,0,0],"dp":["pydantic","pyyaml","click","rich","jmespath","fraq"]},{"n":"op3-framework","v":"1.0.0","s":"complete","d":7,"dd":0,"td":0,"r":[347453,348117,347183],"pr":8.1e-07,"e":[0,0,0],"dp":["numpy","pandas","scipy","openseespy"]}]

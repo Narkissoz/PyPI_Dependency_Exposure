@@ -1,0 +1,1 @@
+[{"n":"odoodev-equitania","v":"0.75.2","s":"complete","d":18,"dd":0,"td":0,"r":[344269,344939,344001],"pr":8.1e-07,"e":[0,0,0],"dp":["pyyaml","click","rich","python-dotenv","jinja2","textual","questionary","faker"]},{"n":"odoodoc","v":"0.17.0","s":"complete","d":0,"e":[0,0,0]}]

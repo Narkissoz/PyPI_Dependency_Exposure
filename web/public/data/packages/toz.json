@@ -1,0 +1,1 @@
+[{"n":"tozatext","v":"0.1.7","s":"complete","d":38,"dd":0,"td":0,"r":[480546,480824,480114],"pr":8.1e-07,"e":[0,0,0],"dp":["pandas","tqdm","loguru","datasets","ftfy","fasttext"]}]

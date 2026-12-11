@@ -4,3 +4,5 @@
 *.jpg binary
 *.jpeg binary
 *.parquet binary
+# Generated site data: store as is, no line-ending conversion
+web/public/data/** -text

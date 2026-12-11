@@ -1,0 +1,1 @@
+[{"n":"cr8","v":"0.29.4","s":"complete","d":16,"dd":2,"td":2,"r":[30579,38865,26965],"pr":1.38e-06,"e":[0,0,0],"dp":["aiohttp","tqdm","faker","asyncpg","argh"],"ub":["pytest-crate","pytest-cratedb"]},{"n":"cr8script","v":"1.3.0","s":"complete","d":1,"dd":0,"td":0,"r":[166457,167616,166391],"pr":8.1e-07,"e":[0,0,0],"dp":["certifi"]}]

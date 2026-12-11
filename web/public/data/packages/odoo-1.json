@@ -1,0 +1,1 @@
+[{"n":"odoo-18-mcp-server","v":"2.0.0","s":"complete","d":85,"dd":0,"td":0,"r":[344151,344821,343883],"pr":8.1e-07,"e":[0,0,0],"dp":["requests","pydantic","python-dotenv","fastmcp","regex","unidecode","dateparser","apispec","unicodecsv","mcp-server","openupgradelib"]}]

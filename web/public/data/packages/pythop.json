@@ -1,0 +1,1 @@
+[{"n":"pythopix","v":"0.5.3","s":"complete","d":66,"dd":0,"td":0,"r":[401480,401930,401113],"pr":8.1e-07,"e":[0,0,0],"dp":["numpy","pandas","rich","matplotlib","tqdm","torch","opencv-python","seaborn","ultralytics"]},{"n":"pythoption","v":"1.0.1","s":"complete","d":0,"e":[0,0,0]}]

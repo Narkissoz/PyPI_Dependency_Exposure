@@ -1,0 +1,1 @@
+[{"n":"odoo-analyse","v":"2.0.0","s":"complete","d":8,"dd":1,"td":1,"r":[71310,75418,82741],"pr":8.6e-07,"e":[0,0,0],"dp":["lxml","mccabe","radon","2to3","cloc"],"ub":["odoo-technical-analysis"]}]

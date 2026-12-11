@@ -1,0 +1,1 @@
+[{"n":"stz","v":"0.1.2","s":"complete","d":11,"dd":0,"td":0,"r":[459115,459443,458708],"pr":8.1e-07,"e":[0,0,0],"dp":["numpy","rich","scipy","typer","zstandard","tensorly"]},{"n":"stz-apimatic-sdk","v":"0.0.3","s":"complete","d":13,"dd":0,"td":0,"r":[459116,459444,458709],"pr":8.1e-07,"e":[0,0,0],"dp":["typing-extensions","pydantic","httpx"]}]

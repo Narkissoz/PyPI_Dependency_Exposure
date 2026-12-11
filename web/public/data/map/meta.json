@@ -1,0 +1,320 @@
+{
+ "packages": 510924,
+ "links": 2282894,
+ "skeleton": 9195,
+ "exposed": 80332,
+ "clusters": [
+  {
+   "id": 0,
+   "size": 181025,
+   "exposed": 23393,
+   "top": [
+    "requests",
+    "pydantic",
+    "pyyaml",
+    "httpx"
+   ],
+   "x": -0.2057,
+   "y": -0.2158
+  },
+  {
+   "id": 1,
+   "size": 93681,
+   "exposed": 10199,
+   "top": [
+    "numpy",
+    "pandas",
+    "scipy",
+    "matplotlib"
+   ],
+   "x": 0.6769,
+   "y": -0.0944
+  },
+  {
+   "id": 2,
+   "size": 35774,
+   "exposed": 11300,
+   "top": [
+    "pillow",
+    "torch",
+    "opencv-python",
+    "transformers"
+   ],
+   "x": 0.2498,
+   "y": 0.387
+  },
+  {
+   "id": 3,
+   "size": 18766,
+   "exposed": 3737,
+   "top": [
+    "sqlalchemy",
+    "flask",
+    "redis",
+    "python-multipart"
+   ],
+   "x": -0.1631,
+   "y": 0.4757
+  },
+  {
+   "id": 4,
+   "size": 15695,
+   "exposed": 2769,
+   "top": [
+    "six",
+    "certifi",
+    "idna",
+    "prompt-toolkit"
+   ],
+   "x": -0.4853,
+   "y": 0.4123
+  },
+  {
+   "id": 5,
+   "size": 15241,
+   "exposed": 2701,
+   "top": [
+    "django",
+    "pytz",
+    "psycopg2-binary",
+    "djangorestframework"
+   ],
+   "x": -0.7328,
+   "y": 0.2212
+  },
+  {
+   "id": 6,
+   "size": 10753,
+   "exposed": 2030,
+   "top": [
+    "pytest",
+    "playwright",
+    "black",
+    "pytest-cov"
+   ],
+   "x": 0.0362,
+   "y": 0.7056
+  },
+  {
+   "id": 7,
+   "size": 10007,
+   "exposed": 1839,
+   "top": [
+    "selenium",
+    "questionary",
+    "dnspython",
+    "pyopenssl"
+   ],
+   "x": -0.3736,
+   "y": 0.6881
+  },
+  {
+   "id": 8,
+   "size": 9905,
+   "exposed": 3241,
+   "top": [
+    "textual",
+    "langchain-core",
+    "langchain",
+    "google-genai"
+   ],
+   "x": 0.3711,
+   "y": -0.4921
+  },
+  {
+   "id": 9,
+   "size": 9855,
+   "exposed": 1656,
+   "top": [
+    "shapely",
+    "xarray",
+    "geopandas",
+    "dask"
+   ],
+   "x": 0.6114,
+   "y": 0.4026
+  },
+  {
+   "id": 10,
+   "size": 9776,
+   "exposed": 2260,
+   "top": [
+    "protobuf",
+    "grpcio",
+    "google-api-python-client",
+    "google-auth"
+   ],
+   "x": -0.8267,
+   "y": -0.0441
+  },
+  {
+   "id": 11,
+   "size": 9627,
+   "exposed": 754,
+   "top": [
+    "pyqt5",
+    "regex",
+    "pyperclip",
+    "pygame"
+   ],
+   "x": 0.5046,
+   "y": 0.64
+  },
+  {
+   "id": 12,
+   "size": 9442,
+   "exposed": 1803,
+   "top": [
+    "attrs",
+    "keyring",
+    "twine",
+    "importlib-metadata"
+   ],
+   "x": -0.7548,
+   "y": 0.5018
+  },
+  {
+   "id": 13,
+   "size": 8010,
+   "exposed": 1637,
+   "top": [
+    "toml",
+    "pycryptodome",
+    "appdirs",
+    "pynacl"
+   ],
+   "x": -0.1759,
+   "y": 0.8267
+  },
+  {
+   "id": 14,
+   "size": 7174,
+   "exposed": 565,
+   "top": [
+    "pyserial",
+    "diskcache",
+    "lark",
+    "bleak"
+   ],
+   "x": 0.2871,
+   "y": 0.7274
+  },
+  {
+   "id": 15,
+   "size": 6971,
+   "exposed": 1551,
+   "top": [
+    "python-docx",
+    "pymupdf",
+    "pypdf",
+    "defusedxml"
+   ],
+   "x": 0.214,
+   "y": -0.6712
+  },
+  {
+   "id": 16,
+   "size": 6439,
+   "exposed": 884,
+   "top": [
+    "sphinx",
+    "markdown-it-py",
+    "docutils",
+    "semver"
+   ],
+   "x": -0.8297,
+   "y": -0.273
+  },
+  {
+   "id": 17,
+   "size": 6177,
+   "exposed": 1512,
+   "top": [
+    "tensorflow",
+    "astropy",
+    "jax",
+    "keras"
+   ],
+   "x": 0.5855,
+   "y": -0.5672
+  },
+  {
+   "id": 18,
+   "size": 6134,
+   "exposed": 1037,
+   "top": [
+    "ipywidgets",
+    "ipykernel",
+    "tornado",
+    "jupyter"
+   ],
+   "x": 0.0289,
+   "y": -0.78
+  },
+  {
+   "id": 19,
+   "size": 3500,
+   "exposed": 504,
+   "top": [
+    "pygments",
+    "markdown",
+    "watchdog",
+    "xlrd"
+   ],
+   "x": -0.5787,
+   "y": 0.6339
+  },
+  {
+   "id": 20,
+   "size": 3276,
+   "exposed": 383,
+   "top": [
+    "nibabel",
+    "pydicom",
+    "trimesh",
+    "pyvista"
+   ],
+   "x": 0.805,
+   "y": 0.3484
+  },
+  {
+   "id": 21,
+   "size": 3268,
+   "exposed": 339,
+   "top": [
+    "bs4",
+    "argparse",
+    "asyncio",
+    "nonebot2"
+   ],
+   "x": -0.7614,
+   "y": -0.4395
+  },
+  {
+   "id": 22,
+   "size": 3011,
+   "exposed": 495,
+   "top": [
+    "paramiko",
+    "pbr",
+    "netaddr",
+    "iso8601"
+   ],
+   "x": -0.9397,
+   "y": 0.121
+  },
+  {
+   "id": 23,
+   "size": 2946,
+   "exposed": 403,
+   "top": [
+    "setuptools",
+    "wheel",
+    "fire",
+    "jieba"
+   ],
+   "x": -0.1692,
+   "y": -0.7998
+  }
+ ]
+}

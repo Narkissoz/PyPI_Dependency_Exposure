@@ -1,0 +1,1 @@
+[{"n":"flru-parser","v":"0.5.0","s":"complete","d":18,"dd":0,"td":0,"r":[225278,226295,225149],"pr":8.1e-07,"e":[0,0,0],"dp":["pydantic","httpx","beautifulsoup4","lxml","tzdata"]}]
