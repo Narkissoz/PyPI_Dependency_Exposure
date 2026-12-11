@@ -209,7 +209,7 @@ def severity_reach(save):
     ax.set_xlim(-0.6, 4.6), ax.set_ylim(0, values.max() * 1.15)
     low, critical = severity.loc["Low", "mean_reach"], severity.loc["Critical", "mean_reach"]
     fig.text(0.6, 0.66, f"Critical advisories reach {low / critical:.1f}x fewer\nreleases than low ones",
-             fontsize=17, color=BLUE_DARK, linespacing=1.5)
+             fontsize=17, color=BLUE_DARK, linespacing=1.05)
     save(fig, "04_severity_reach")
 
 
@@ -232,10 +232,12 @@ def release_trend(save):
         ax.plot(x, share, color=color, lw=3, solid_capstyle="round", zorder=3)
         ax.scatter(x, share, s=90, color=color, edgecolor="white", linewidth=2, zorder=4)
         ax.text(4.12, share[-1], f"{share[-1]:.2f}%", ha="left", va="center", fontsize=20)
-        offset = 0.7 if cohort == "all" else -0.7
-        ax.text(0, share[0] + offset, f"{share[0]:.1f}%", ha="center", va="center", fontsize=15, color=MUTED)
+        # The two lines start almost together: label each to the left, the higher one above.
+        offset = 0.45 if cohort == "all" else -0.45
+        ax.text(-0.14, share[0] + offset, f"{share[0]:.1f}%", ha="right", va="center", fontsize=15,
+                color=MUTED if cohort == "all" else BLUE_DARK)
     ax.set_xticks(range(5), ["5th newest", "4th", "3rd", "2nd", "Latest"], fontsize=15, color=INK)
-    ax.set_ylim(0, 15), ax.set_xlim(-0.35, 4.55)
+    ax.set_ylim(0, 15), ax.set_xlim(-0.65, 4.55)
     ax.yaxis.set_major_formatter(PercentFormatter(decimals=0))
     ax.grid(axis="y", color=GRID), ax.set_axisbelow(True)
     ax.spines["bottom"].set_visible(False)
@@ -257,7 +259,7 @@ def change_direction(save):
     fig = slide(f"{changes.unchanged / changes.sum():.1%} of upgrades leave exposure unchanged",
                 "Release pairs per 1,000 whose newer release drops or adds advisories, "
                 "by dependency count of the older release")
-    ax = fig.add_axes([0.22, 0.18, 0.56, 0.56])
+    ax = fig.add_axes([0.26, 0.18, 0.52, 0.56])
     largest = per_thousand[["reduced", "introduced"]].max().max()
     reduced, introduced = per_thousand.reduced, per_thousand.introduced
     rows = range(len(bands))
@@ -267,7 +269,7 @@ def change_direction(save):
         ax.text(-reduced[band] - 0.6, i, f"{reduced[band]:.1f}", ha="right", va="center", fontsize=15)
         ax.text(introduced[band] + 0.6, i, f"{introduced[band]:.1f}", ha="left", va="center", fontsize=15)
         name = "No dependencies" if band == "0" else f"{band} dependencies"
-        ax.text(-largest * 1.2, i, name, ha="right", va="center", fontsize=16)
+        ax.text(-largest * 1.4, i, name, ha="right", va="center", fontsize=16)
         ax.text(largest * 1.25, i, f"{unchanged[band]:.1%}", ha="left", va="center", fontsize=16, color=MUTED)
     ax.axvline(0, color=INK, lw=1)
     ax.text(-1, -0.7, "Advisories removed", ha="right", fontsize=14, color=BLUE_DARK)
@@ -295,7 +297,9 @@ def ecosystem_growth(save):
     colors = [BLUE] * (len(yearly) - 1) + [BLUE_LIGHT]
     bar_gaps(left.bar(yearly.index, yearly.values / 1e6, color=colors, width=0.8))
     for year in [2016, 2021, 2026]:
-        left.text(year, yearly[year] / 1e6 + 0.05, f"{yearly[year] / 1e6:.2f}M", ha="center", fontsize=14)
+        # The label is wider than a bar, so it clears the next (taller) bar as well.
+        top = yearly.loc[year:year + 1].max()
+        left.text(year, top / 1e6 + 0.05, f"{yearly[year] / 1e6:.2f}M", ha="center", fontsize=14)
     left.set_title("Versions published (millions)", loc="left", fontsize=15, color=MUTED, pad=14)
     left.set_xticks(ticks), left.grid(axis="y", color=GRID), left.set_axisbelow(True)
 
