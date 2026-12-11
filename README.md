@@ -94,7 +94,7 @@ On 2026-12-10 the DataFrame engine took 386 seconds on 1 core, 219 on 2, 133 on 
 
 ## Web app
 
-`web/` is a static site with three views: the findings as charts, read from the committed CSVs in `results/`; an explorable dependency graph of the 2,000 most central packages by PageRank, with a lookup for any PyPI package that shows where its exposure comes from and which packages it passes it on to; and an ecosystem map of every linked package, grouped into clusters of packages used together. There is no server: everything the site shows is computed beforehand into files under `web/public/data/`, which is not tracked in git (about 180 MB). Build them from the local Parquet download, in this order:
+`web/` is a static site with three views: the findings as charts, read from the committed CSVs in `results/`; an explorable dependency graph of the 2,000 most central packages by PageRank, with a lookup for any PyPI package that shows where its exposure comes from and which packages it passes it on to; and an ecosystem map of every linked package, grouped into clusters of packages used together. There is no server: everything the site shows is computed beforehand into files under `web/public/data/` (about 190 MB, committed so the site runs straight after a clone). To rebuild them from the local Parquet download, run in this order:
 
 ```
 python analysis/export_web.py data/raw/2026-10-12 --driver-memory 14g
@@ -103,8 +103,7 @@ python analysis/cluster_map.py
 
 The first command reuses the study's Spark stages and the extended influence measures, so the site's numbers come from the same computation as `results/`; it took about 4.5 minutes on the setup above. It also stages intermediate tables in `data/web_export/`, so `--from-staging` rebuilds the JSON without Spark, for example with a different `--nodes`. The second needs networkx and scipy but not Spark and took about a minute. Rerun it whenever the graph changes, since it also writes the cluster of each graph package.
 
-The site needs Node.js (version 24 is pinned in `web/mise.toml`). In `web/`, `npm install` once, then `npm run dev` serves it at http://localhost:5173 and `npm run build` writes a static copy to `web/dist/`. The Findings view works without the exported data.
-
+The site needs Node.js (version 24 is pinned in `web/mise.toml`). In `web/`, `npm install` once, then `npm run dev` serves it at http://localhost:5173 and `npm run build` writes a static copy to `web/dist/`. 
 ## Result dictionary
 
 | Files | Observation and interpretation |

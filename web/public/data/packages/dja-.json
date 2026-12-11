@@ -1,0 +1,1 @@
+[{"n":"dja-sepp","v":"0.1.24","s":"complete","d":52,"dd":0,"td":0,"r":[185676,186782,185584],"pr":8.1e-07,"e":[0,0,0],"dp":["numpy","matplotlib","scikit-learn","boto3","shapely","astropy","awscli","reproject"]}]

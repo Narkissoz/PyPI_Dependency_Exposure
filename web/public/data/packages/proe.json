@@ -1,0 +1,1 @@
+[{"n":"proem","v":"1.1.0","s":"complete","d":0,"e":[0,0,0]},{"n":"proeval","v":"0.1.1","s":"complete","d":16,"dd":0,"td":0,"r":[375055,375591,374722],"pr":8.1e-07,"e":[0,0,0],"dp":["numpy","requests","pandas","tqdm","scikit-learn"]}]

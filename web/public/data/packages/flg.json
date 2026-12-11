@@ -1,0 +1,1 @@
+[{"n":"flggd","v":"0.0.1","s":"unresolved","d":0},{"n":"flgo","v":"0.4.4","s":"complete","d":55,"dd":0,"td":0,"r":[224510,225528,224381],"pr":8.1e-07,"e":[0,0,0],"dp":["requests","pyyaml","scipy","matplotlib","tqdm","torch","networkx","torchvision","prettytable","toolz","ujson","pynvml"]}]

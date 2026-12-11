@@ -1,0 +1,1 @@
+[{"n":"he6-cres-spec-sims","v":"0.2.0","s":"complete","d":58,"dd":0,"td":0,"r":[249414,250360,249259],"pr":8.1e-07,"e":[0,0,0],"dp":["numpy","pandas","pyyaml","scipy","matplotlib","scikit-learn","pytz","mpmath","psycopg2-binary","argparse","ipykernel","natsort","pathlib2","uproot4"]}]

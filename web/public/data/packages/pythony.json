@@ -1,0 +1,1 @@
+[{"n":"pythonyamlwrapper","v":"1.2.2","s":"complete","d":1,"dd":0,"td":0,"r":[401476,401926,401109],"pr":8.1e-07,"e":[0,0,0],"dp":["pyyaml"]},{"n":"pythonygraph","v":"1.1.0","s":"complete","d":8,"dd":0,"td":0,"r":[401477,401927,401110],"pr":8.1e-07,"e":[0,0,0],"dp":["numpy","h5py","pyqt5","pythonqwt"]}]

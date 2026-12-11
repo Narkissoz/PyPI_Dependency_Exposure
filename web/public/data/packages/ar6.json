@@ -1,0 +1,1 @@
+[{"n":"ar6-sciplot","v":"2.3.0","s":"complete","d":15,"dd":0,"td":0,"r":[115102,116427,115075],"pr":8.1e-07,"e":[0,0,0],"dp":["numpy","pandas","pyyaml","scipy","matplotlib","xarray"]},{"n":"ar6-utils","v":"0.1.2","s":"complete","d":9,"dd":0,"td":0,"r":[115103,116428,115076],"pr":8.1e-07,"e":[0,0,0],"dp":["numpy","pandas","openpyxl","plotly"]}]

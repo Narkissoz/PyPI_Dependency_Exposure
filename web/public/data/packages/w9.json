@@ -1,0 +1,1 @@
+[{"n":"w9-pathfinding","v":"0.1.3","s":"complete","d":2,"dd":0,"td":0,"r":[500026,500062,499399],"pr":8.1e-07,"e":[0,0,0],"dp":["setuptools","cython"]},{"n":"w96msgroom","v":"0.1.4","s":"complete","d":7,"dd":0,"td":0,"r":[500027,500063,499400],"pr":8.1e-07,"e":[0,0,0],"dp":["websocket-client","python-socketio"]}]

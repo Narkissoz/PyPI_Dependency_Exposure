@@ -1,0 +1,1 @@
+[{"n":"b8","v":"0.2.3","s":"complete","d":1,"dd":0,"td":0,"r":[127100,128396,127061],"pr":8.1e-07,"e":[0,0,0],"dp":["msgpack"]},{"n":"b88d80170-fake-data","v":"0.0.3","s":"complete","d":0,"e":[0,0,0]},{"n":"b8tex","v":"0.2.1","s":"complete","d":4,"dd":0,"td":0,"r":[127101,128397,127062],"pr":8.1e-07,"e":[0,0,0],"dp":["typing-extensions","jinja2","platformdirs"]}]

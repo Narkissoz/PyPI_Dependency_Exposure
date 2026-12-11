@@ -81,6 +81,10 @@ async function shardFor(name: string) {
   return best;
 }
 
+// Windows cannot create files named like a device (con, aux, ...), so export_web.py adds an '@' to those.
+const WINDOWS_RESERVED = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/;
+const shardFile = (prefix: string) => `${prefix || '_'}${WINDOWS_RESERVED.test(prefix) ? '@' : ''}.json`;
+
 /** PyPI treats runs of '-', '_' and '.' alike and ignores case; deps.dev keeps lower-case names. */
 export function normalize(name: string) {
   return name.trim().toLowerCase();
@@ -91,7 +95,7 @@ export async function lookup(rawName: string): Promise<PackageRecord | undefined
   for (const name of candidates) {
     const prefix = await shardFor(name);
     if (prefix === undefined) continue;
-    if (!shards.has(prefix)) shards.set(prefix, getJson<PackageRecord[]>(`packages/${prefix || '_'}.json`));
+    if (!shards.has(prefix)) shards.set(prefix, getJson<PackageRecord[]>(`packages/${shardFile(prefix)}`));
     const found = (await shards.get(prefix)!).find((p) => p.n === name);
     if (found) return found;
   }

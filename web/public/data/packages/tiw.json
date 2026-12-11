@@ -1,0 +1,1 @@
+[{"n":"tiwarilog","v":"0.0.2","s":"complete","d":0,"e":[0,0,0]},{"n":"tiwater-pdf","v":"0.23.2","s":"complete","d":16,"dd":0,"td":0,"r":[475779,476076,475359],"pr":8.1e-07,"e":[0,0,0],"dp":["openai","pymupdf","socksio"]},{"n":"tiwave","v":"0.0.0","s":"complete","d":8,"dd":1,"td":1,"r":[87242,89264,62554],"pr":9.5e-07,"e":[0,0,0],"dp":["numpy","taichi"],"ub":["pespace"]}]

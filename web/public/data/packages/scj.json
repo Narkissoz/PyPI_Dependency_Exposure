@@ -1,0 +1,1 @@
+[{"n":"scjn","v":"0.5.0","s":"complete","d":6,"dd":1,"td":1,"r":[82282,84923,62206],"pr":9.5e-07,"e":[0,0,0],"dp":["requests","platformdirs"],"ub":["nota2md"]},{"n":"scjson","v":"0.4.2","s":"complete","d":18,"dd":0,"td":0,"r":[429452,429827,429054],"pr":8.1e-07,"e":[0,0,0],"dp":["pydantic","click","jinja2","lxml","jsonschema","xsdata","xmlschema","py-sandboxed"]}]

@@ -1,0 +1,1 @@
+[{"n":"odocxify","v":"0.1.0","s":"complete","d":64,"dd":0,"td":0,"r":[344150,344820,343882],"pr":8.1e-07,"e":[0,0,0],"dp":["python-dotenv","typer","jinja2","mkdocs","google-generativeai","mkdocs-material","mkdocs-awesome-pages-plugin"]}]

@@ -1,0 +1,1 @@
+[{"n":"sojhldqcwnerwxdk","v":"1.10000.10001","s":"complete","d":0,"e":[0,0,0]},{"n":"sojourner","v":"0.0.6","s":"complete","d":27,"dd":0,"td":0,"r":[446211,446560,445807],"pr":8.1e-07,"e":[0,0,0],"dp":["pydantic","click","python-dotenv","google-cloud-storage"]}]

@@ -1,0 +1,1 @@
+[{"n":"pythtb","v":"2.0.2","s":"complete","d":11,"dd":4,"td":4,"r":[19854,27807,18425],"pr":1.61e-06,"e":[0,0,0],"dp":["numpy","matplotlib"],"ub":["bilayer-letb","flqtb","pyamtb","pypostb"]},{"n":"pythttp","v":"0.2.1","s":"complete","d":5,"dd":0,"td":0,"r":[401500,401950,401133],"pr":8.1e-07,"e":[0,0,0],"dp":["datetime","dataclasses","uuid"]}]

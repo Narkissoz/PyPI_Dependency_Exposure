@@ -1,0 +1,1 @@
+[{"n":"se21003uno","v":"1.0.0","s":"complete","d":1,"dd":0,"td":0,"r":[431397,431770,430998],"pr":8.1e-07,"e":[0,0,0],"dp":["numpy"]},{"n":"se2dataanalysis","v":"0.0.1","s":"complete","d":19,"dd":0,"td":0,"r":[431398,431771,430999],"pr":8.1e-07,"e":[0,0,0],"dp":["rich","scipy","seaborn","polars-lts-cpu"]}]

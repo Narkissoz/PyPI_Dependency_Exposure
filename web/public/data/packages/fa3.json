@@ -1,0 +1,1 @@
+[{"n":"fa3-fwd","v":"0.0.3","s":"complete","d":32,"dd":1,"td":2,"r":[56538,40407,84036],"pr":8.5e-07,"e":[0,0,0],"dp":["packaging","torch","einops","ninja"],"ub":["vllm-omni"]}]

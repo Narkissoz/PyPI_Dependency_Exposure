@@ -1,0 +1,1 @@
+[{"n":"he5py","v":"1.0.6","s":"complete","d":107,"dd":0,"td":0,"r":[249413,250359,249258],"pr":8.1e-07,"e":[0,0,0],"dp":["numpy","h5py","affine","rasters","colored-logging","pybind11-cmake"]}]

@@ -1,0 +1,1 @@
+[{"n":"w7x","v":"0.6.0","s":"complete","d":47,"dd":0,"td":0,"r":[500023,500059,499396],"pr":8.1e-07,"e":[0,0,0],"dp":["numpy","requests","scipy","scikit-learn","gitpython","dill","dask","netcdf4","hydra-core","rna","osa","tfields"]}]

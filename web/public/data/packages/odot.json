@@ -1,0 +1,1 @@
+[{"n":"odot","v":"0.7.0","s":"complete","d":17,"dd":0,"td":0,"r":[344300,344970,344032],"pr":8.1e-07,"e":[0,0,0],"dp":["pydantic","rich","typer","questionary","sqlmodel"]}]

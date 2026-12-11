@@ -1,0 +1,1 @@
+[{"n":"bo-sent-tokenizer","v":"0.0.1","s":"complete","d":7,"dd":1,"td":1,"r":[48006,55138,79812],"pr":8.7e-07,"e":[0,0,0],"dp":["botok"],"ub":["openpecha"]},{"n":"bo-slf","v":"1.0.5","s":"complete","d":34,"dd":0,"td":0,"r":[136167,137444,136121],"pr":8.1e-07,"e":[0,0,0],"dp":["numpy","pandas","scipy","matplotlib","scikit-learn","sympy","gpy","properscoring","prince"]}]

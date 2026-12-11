@@ -1,0 +1,1 @@
+[{"n":"odo-fixpandas20","v":"0.5.3","s":"complete","d":17,"dd":1,"td":2,"r":[71308,44667,78149],"pr":8.8e-07,"e":[0,0,0],"dp":["numpy","pandas","networkx","dask","toolz","multipledispatch","datashape"],"ub":["pyddapi"]}]

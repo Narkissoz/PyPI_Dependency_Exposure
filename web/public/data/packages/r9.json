@@ -1,0 +1,1 @@
+[{"n":"r9s","v":"0.9.0","s":"complete","d":16,"dd":0,"td":0,"r":[408306,408734,407930],"pr":8.1e-07,"e":[0,0,0],"dp":["pydantic","httpx","pyyaml","python-dotenv","prompt-toolkit","tomli-w","httpcore"]}]

@@ -1,0 +1,1 @@
+[{"n":"djangular","v":"0.2.7","s":"complete","d":0,"e":[0,0,0]},{"n":"djangular-cli","v":"1.2.4.dev2","s":"complete","d":12,"dd":0,"td":0,"r":[192625,193710,192526],"pr":8.1e-07,"e":[0,0,0],"dp":["pygments","setuptools","prompt-toolkit","pyfiglet","virtualenv","django-environ"]},{"n":"djangular-serve","v":"2.1.0","s":"complete","d":0,"e":[0,0,0]}]

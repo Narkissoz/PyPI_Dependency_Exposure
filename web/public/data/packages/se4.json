@@ -1,0 +1,1 @@
+[{"n":"se4ai-group4-common-utils","v":"0.3.7","s":"complete","d":18,"dd":0,"td":0,"r":[431404,431777,431005],"pr":8.1e-07,"e":[0,0,0],"dp":["sqlalchemy","boto3","psycopg2-binary","wheel","surprise"]}]

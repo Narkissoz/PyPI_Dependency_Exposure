@@ -1,0 +1,1 @@
+[{"n":"de2-1","v":"0.3.1","s":"complete","d":6,"dd":0,"td":0,"r":[178196,179318,178114],"pr":8.1e-07,"e":[0,0,0],"dp":["numpy","requests"]},{"n":"de2-sentiment-analyzer","v":"1.0.1","s":"complete","d":0,"e":[0,0,0]},{"n":"de2120-barcode-scanner","v":"0.0.1","s":"complete","d":0,"e":[0,0,0]},{"n":"de2en","v":"0.1.1","s":"unresolved","d":0}]

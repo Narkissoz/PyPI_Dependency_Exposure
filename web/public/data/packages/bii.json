@@ -1,0 +1,1 @@
+[{"n":"biiopython","v":"0.0.5","s":"complete","d":0,"e":[0,0,0]},{"n":"biip","v":"5.1.0","s":"complete","d":0,"e":[0,0,0]},{"n":"biisan","v":"0.9.0","s":"complete","d":15,"dd":0,"td":0,"r":[132819,134108,132776],"pr":8.1e-07,"e":[0,0,0],"dp":["pyyaml","jinja2","docutils","inquirer","marko","minify-html","glueplate"]}]

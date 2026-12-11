@@ -1,0 +1,1 @@
+[{"n":"sp1-zorch","v":"0.1.2","s":"complete","d":11,"dd":0,"td":0,"r":[447710,448057,447306],"pr":8.1e-07,"e":[0,0,0],"dp":["numpy","absl-py","frx","pyzorch","rw-constraints"]},{"n":"sp110e","v":"1.4.2","s":"complete","d":3,"dd":0,"td":0,"r":[447711,448058,447307],"pr":8.1e-07,"e":[0,0,0],"dp":["bleak","syncer"]}]

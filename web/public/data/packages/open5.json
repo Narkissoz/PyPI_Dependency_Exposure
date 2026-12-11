@@ -1,0 +1,1 @@
+[{"n":"open511","v":"0.5.0","s":"complete","d":0,"e":[0,0,0]},{"n":"open5e-client","v":"0.1.1","s":"complete","d":10,"dd":0,"td":0,"r":[347923,348586,347653],"pr":8.1e-07,"e":[0,0,0],"dp":["requests","pandas","regex"]},{"n":"open5gsapi","v":"0.15.2","s":"complete","d":6,"dd":0,"td":0,"r":[347924,348587,347654],"pr":8.1e-07,"e":[0,0,0],"dp":["requests","pyyaml"]}]

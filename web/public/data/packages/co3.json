@@ -1,0 +1,1 @@
+[{"n":"co3","v":"0.6.3","s":"complete","d":7,"dd":3,"td":3,"r":[21942,30035,20915],"pr":1.5e-06,"e":[0,0,0],"dp":["numpy","tqdm","sqlalchemy","colorama","wcmatch"],"ub":["ideolog","neurolog","ontolog"]}]

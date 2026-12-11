@@ -8,7 +8,8 @@ from the same computation as results/. Writes into web/public/data/:
   graph.json            the top --nodes packages by PageRank and the direct dependency edges among them
   names.json            the --names most depended-on package names, for search suggestions
   packages/index.json   the shard prefixes; a package lives in the shard of the longest prefix of its name
-  packages/<p>.json     one record per package with a stable release (format in web/src/data.ts),
+  packages/<p>.json     one record per package with a stable release (format in web/src/data.ts;
+                        a shard named like a Windows device, such as aux, is written as aux@.json),
                         including where its exposure comes from and which packages it passes it on to
 
 It also stages every package-level direct edge in data/web_export/all_edges, which
@@ -217,6 +218,15 @@ def shard(names, prefix=''):
     return shards
 
 
+# Windows cannot create files with these names, whatever the extension, so such a shard gets an '@'.
+WINDOWS_RESERVED = {'con', 'prn', 'aux', 'nul', *(f'com{i}' for i in range(1, 10)), *(f'lpt{i}' for i in range(1, 10))}
+
+
+def shard_file(prefix):
+    """File name of a shard; keep in step with shardFile in web/src/data.ts."""
+    return f'{prefix or "_"}{"@" if prefix in WINDOWS_RESERVED else ""}.json'
+
+
 def write_json(path, value):
     path.write_text(json.dumps(value, separators=(',', ':'), ensure_ascii=False), encoding='utf-8')
 
@@ -272,7 +282,7 @@ def main():
     (out/'packages').mkdir(parents=True)
     shards = shard(sorted(records))
     for prefix, names in shards.items():
-        write_json(out/'packages'/f'{prefix or "_"}.json', [records[n] for n in names])
+        write_json(out/'packages'/shard_file(prefix), [records[n] for n in names])
     write_json(out/'packages'/'index.json', sorted(shards))
 
     graph_names = sorted((r for r in records.values() if r.get('pr') and r['r'][2] <= a.nodes),
