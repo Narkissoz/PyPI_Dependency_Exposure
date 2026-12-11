@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PyPI dependency exposure</title>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-title">PyPI dependency exposure</span>
+        <span class="brand-sub">deps.dev snapshot 2026-10-12 · NYU CS-GY 6513</span>
+      </div>
+      <nav class="tabs" aria-label="Views">
+        <a href="#findings" data-view="findings">Findings</a>
+        <a href="#explore" data-view="explore">Explore the graph</a>
+        <a href="#map" data-view="map">Ecosystem map</a>
+      </nav>
+    </header>
+    <main>
+      <section id="findings" class="view" hidden></section>
+      <section id="explore" class="view" hidden></section>
+      <section id="map" class="view" hidden></section>
+    </main>
+    <div id="tooltip" role="tooltip" hidden></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

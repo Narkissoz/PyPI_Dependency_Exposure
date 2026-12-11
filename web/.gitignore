@@ -1,0 +1,4 @@
+node_modules/
+dist/
+# Per-package lookup shards: large, rebuilt by analysis/export_web.py
+public/data/packages/

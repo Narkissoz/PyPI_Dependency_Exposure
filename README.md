@@ -22,6 +22,8 @@ CS-GY 6513-E Big Data, Fall 2026. Guoqing Yu, Huiping Zhou and Haohan Liang.
 | `tests/` | Offline unit tests on a synthetic snapshot |
 | `results/`, `results/extended/`, `results/benchmark/` | Result tables of the study, the extended analyses and the benchmark |
 | `figures.py`, `Analysis.ipynb`, `figures/` | The four study charts |
+| `deck_figures.py`, `figures/deck/` | One slide-sized figure per finding, for the presentation |
+| `web/`, `analysis/export_web.py`, `analysis/cluster_map.py` | The interactive site and the scripts that export its data |
 | `conf/study.json` | Snapshot, release counts, PageRank and scoring parameters |
 
 ## Reproduce the delivered findings
@@ -89,6 +91,19 @@ python analysis/benchmark.py data/raw/2026-10-12 --cores 1 2 4 8 16 32 --driver-
 It writes `results/benchmark/scaling.csv` (Spark and wall-clock seconds, speedup and parallel efficiency against the fewest cores, whether all tables matched) and `results/benchmark/environment.json`. `--engines dataframe sql` times both engines and `--repeat` runs each setting more than once.
 
 On 2026-12-10 the DataFrame engine took 386 seconds on 1 core, 219 on 2, 133 on 4, 86 on 8, 69 on 16 and 66 on 32 (WSL 2, 32 logical CPUs, 23.5 GB of memory, 12 GB driver; one run each). Every run reproduced all 18 tables. The speedup is 4.5 times on 8 cores and levels off at about 6 times beyond 16 cores; the runs were not profiled to see which steps stop scaling.
+
+## Web app
+
+`web/` is a static site with three views: the findings as charts, read from the committed CSVs in `results/`; an explorable dependency graph of the 2,000 most central packages by PageRank, with a lookup for any PyPI package that shows where its exposure comes from and which packages it passes it on to; and an ecosystem map of every linked package, grouped into clusters of packages used together. There is no server: everything the site shows is computed beforehand into files under `web/public/data/`, which is not tracked in git (about 180 MB). Build them from the local Parquet download, in this order:
+
+```
+python analysis/export_web.py data/raw/2026-10-12 --driver-memory 14g
+python analysis/cluster_map.py
+```
+
+The first command reuses the study's Spark stages and the extended influence measures, so the site's numbers come from the same computation as `results/`; it took about 4.5 minutes on the setup above. It also stages intermediate tables in `data/web_export/`, so `--from-staging` rebuilds the JSON without Spark, for example with a different `--nodes`. The second needs networkx and scipy but not Spark and took about a minute. Rerun it whenever the graph changes, since it also writes the cluster of each graph package.
+
+The site needs Node.js (version 24 is pinned in `web/mise.toml`). In `web/`, `npm install` once, then `npm run dev` serves it at http://localhost:5173 and `npm run build` writes a static copy to `web/dist/`. The Findings view works without the exported data.
 
 ## Result dictionary
 

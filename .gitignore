@@ -7,6 +7,8 @@ venv/
 
 # Downloaded inputs (python extract.py --out data/raw)
 data/
+# Site data built by analysis/export_web.py and cluster_map.py (~180 MB; also covered by data/)
+web/public/data/
 
 # Local Spark runs and exports
 spark-warehouse/

@@ -1,0 +1,99 @@
+// Loading the files analysis/export_web.py writes into public/data/.
+//
+// Package record keys are short to keep the shards small:
+//   n  name                 v  latest stable version      s  'complete' | 'incomplete' | 'unresolved'
+//   d  dependency rows      dd direct dependents          td dependents at any depth
+//   pr PageRank             r  [direct rank, any-depth rank, PageRank rank or null]
+//   e  [own code, direct, deeper] exposure flags (complete releases only); not `x`, which the graph
+//      libraries use for a node's position
+//   a  advisories: [id, layer, via package, via version, CVSS or null, 1 if malicious report]
+//   na distinct advisories  more  advisory rows left out of `a`
+//   dp direct dependencies, by PageRank (first 40)          dpn  their number when more than 40
+//   ub top dependents by PageRank (dd says how many there are)
+//   t  exposure chains: [vulnerable package, its version, advisories, highest CVSS or null,
+//      hops, 1 if complete]. The hops run from the package this release depends on directly down
+//      to the vulnerable one, each [name, version this release resolves, 1 if that is the latest];
+//      an incomplete chain could not be traced all the way up.
+//   tm chains left out of `t`
+//   o  passes exposure on, split by the version of this package the exposed releases resolve:
+//      l  [releases exposed through the latest version, of which depend on it directly]
+//      ol [the same through older versions]
+//      tl, to  top of each group by PageRank
+//      ov older versions that pass exposure on, most used first: [version, releases]
+
+export type Layer = 'self' | 'direct' | 'deep';
+export type AdvisoryRow = [id: string, layer: Layer, via: string, viaVersion: string, cvss: number | null, malicious: 0 | 1];
+
+export interface PackageRecord {
+  n: string;
+  v: string;
+  s: 'complete' | 'incomplete' | 'unresolved';
+  d: number;
+  dd?: number;
+  td?: number;
+  pr?: number;
+  r?: [number, number, number | null];
+  e?: [number, number, number];
+  a?: AdvisoryRow[];
+  na?: number;
+  more?: number;
+  dp?: string[];
+  dpn?: number;
+  ub?: string[];
+  t?: TraceRow[];
+  tm?: number;
+  o?: { l: [number, number]; ol: [number, number]; tl: string[]; to: string[]; ov: [string, number][] };
+}
+
+export type Hop = [name: string, version: string, latest: 0 | 1];
+export type TraceRow = [affected: string, version: string, advisories: number, cvss: number | null,
+  hops: Hop[], complete: 0 | 1];
+/** A package is a "vulnerable package" in the drawing only if its own code has an advisory. */
+export const ownAdvisory = (p: PackageRecord) => !!p.e?.[0];
+
+export interface GraphData {
+  nodes: PackageRecord[];
+  links: { source: string; target: string }[];
+}
+
+const url = (path: string) => `${import.meta.env.BASE_URL}data/${path}`;
+
+async function getJson<T>(path: string): Promise<T> {
+  const response = await fetch(url(path));
+  if (!response.ok) throw new Error(`${path}: ${response.status} ${response.statusText}`);
+  return response.json() as Promise<T>;
+}
+
+export const loadGraph = () => getJson<GraphData>('graph.json');
+export const loadNames = () => getJson<string[]>('names.json');
+
+export const isExposed = (p: PackageRecord) => !!p.e && p.e.some(Boolean);
+
+// ---- per-package lookup through prefix shards
+
+let prefixes: Promise<string[]> | undefined;
+const shards = new Map<string, Promise<PackageRecord[]>>();
+
+/** The shard a name lives in: the longest shard prefix that the name starts with. */
+async function shardFor(name: string) {
+  prefixes ??= getJson<string[]>('packages/index.json');
+  const best = (await prefixes).filter((p) => name.startsWith(p)).sort((a, b) => b.length - a.length)[0];
+  return best;
+}
+
+/** PyPI treats runs of '-', '_' and '.' alike and ignores case; deps.dev keeps lower-case names. */
+export function normalize(name: string) {
+  return name.trim().toLowerCase();
+}
+
+export async function lookup(rawName: string): Promise<PackageRecord | undefined> {
+  const candidates = [normalize(rawName), normalize(rawName).replace(/[-_.]+/g, '-')];
+  for (const name of candidates) {
+    const prefix = await shardFor(name);
+    if (prefix === undefined) continue;
+    if (!shards.has(prefix)) shards.set(prefix, getJson<PackageRecord[]>(`packages/${prefix || '_'}.json`));
+    const found = (await shards.get(prefix)!).find((p) => p.n === name);
+    if (found) return found;
+  }
+  return undefined;
+}
