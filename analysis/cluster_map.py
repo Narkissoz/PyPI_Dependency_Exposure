@@ -47,13 +47,18 @@ def log(msg, start=time.perf_counter()):
 
 
 def load():
+    """Package names in sorted order, the links as index arrays sorted by (src, dst), and the
+    package rows aligned with the names. Spark writes the staged tables in no fixed order, and
+    Louvain and the placement depend on the order of the nodes, so sorting here makes the map the
+    same on every run of export_web.py."""
     edges = pq.read_table(STAGING/'all_edges').to_pandas()
     packages = pq.read_table(STAGING/'packages', columns=[
         'name', 'status', 'self_hit', 'direct_hit', 'deep_hit', 'transitive_dependents']).to_pandas()
-    names = pd.Index(pd.unique(np.concatenate([edges['src'].to_numpy(), edges['dst'].to_numpy()])))
+    names = pd.Index(np.unique(np.concatenate([edges['src'].to_numpy(), edges['dst'].to_numpy()])))
     src = names.get_indexer(edges['src']).astype(np.int32)
     dst = names.get_indexer(edges['dst']).astype(np.int32)
-    return names, src, dst, packages.set_index('name').reindex(names)
+    order = np.lexsort((dst, src))
+    return names, src[order], dst[order], packages.set_index('name').reindex(names)
 
 
 def co_usage_pairs(src, dst, in_skeleton, skeleton_id):
