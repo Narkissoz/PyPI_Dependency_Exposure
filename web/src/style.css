@@ -236,6 +236,11 @@ button:hover { background: #f1f4f8; border-color: #b9c0cc; }
 /* a version older than the package's latest release */
 .chip.old { border-style: dashed; }
 .chip.vulnerable.old { background: #fff8f4; }
+/* a hop chosen without version evidence (tiers 3 and 4): a "?" and a tooltip */
+.chip.guess { cursor: help; }
+.chip .guess-mark { display: inline-block; margin-left: 5px; padding: 0 4px; border-radius: 999px;
+  font-size: 10.5px; font-weight: 600; line-height: 14px; background: var(--line); color: var(--muted); }
+.trace .small { font-size: 12px; margin: 2px 0 6px; }
 .trace .older { margin-top: 10px; }
 
 /* ---- ecosystem map */

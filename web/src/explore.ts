@@ -605,17 +605,38 @@ export async function mountExplore(root: HTMLElement, initial: string | undefine
       chips(p.ub, 'Used by', p.dd ?? 0));
   }
 
+  /**
+   * A hop of an exposure chain. Its tier says how analysis/export_web.py chose it as the parent of
+   * the next hop; tiers 3 and 4 are guesses and get a "?" and a tooltip saying why.
+   */
+  function hopChip([n, v, latest, tier]: Hop, next: Hop | undefined, vulnerable: boolean) {
+    const b = chip(n, `chip${vulnerable ? ' vulnerable' : ''}${latest ? '' : ' old'}${tier && tier >= 3 ? ' guess' : ''}`,
+      `${n} ${v}`);
+    if (next && tier === 3) {
+      b.title = `Version can't be verified: ${n} ${v} is not among the downloaded releases, so whether it `
+        + `resolves ${next[0]} ${next[1]} is unknown (its latest release depends on ${next[0]}).`;
+    } else if (next && tier === 4) {
+      b.title = `Inferred by PageRank, versions differ: ${n} ${v} resolves another version of ${next[0]}, `
+        + `and no package in the graph that resolves ${next[0]} ${next[1]} depends on it.`;
+    }
+    if (b.title) b.append(h('span', { class: 'guess-mark', 'aria-hidden': 'true' }, '?'));
+    return b;
+  }
+
   /** Each vulnerable dependency with the chain of packages it is reached through. */
   function traceSection(p: PackageRecord) {
     return h('div', { class: 'trace' },
       h('div', { class: 'section-title' }, 'Where the exposure comes from'),
+      h('p', { class: 'muted small' }, 'These paths are inferred: deps.dev records which packages are in a '
+        + 'release\'s graph, not which package pulled each one in. A ? marks a step whose version could not be '
+        + 'checked or does not match; hover it for why.'),
       // Each hop shows the version this release resolves; an older one than the latest is marked.
       ...p.t!.map(([, , advisories, cvss, hops, complete]) => h('div', { class: 'trace-row' },
         h('div', { class: 'chain' },
           h('span', { class: 'chip self' }, p.n),
           ...(complete ? [] : [h('span', { class: 'arrow' }, '→'), h('span', { class: 'muted' }, '…')]),
-          ...hops.flatMap(([n, v, latest], i) => [h('span', { class: 'arrow' }, '→'),
-            chip(n, `chip${i === hops.length - 1 ? ' vulnerable' : ''}${latest ? '' : ' old'}`, `${n} ${v}`)])),
+          ...hops.flatMap((hop, i) => [h('span', { class: 'arrow' }, '→'),
+            hopChip(hop, hops[i + 1], i === hops.length - 1)])),
         h('div', { class: 'muted' }, plural(advisories, 'advisory', 'advisories'),
           cvss === null ? '' : `, highest CVSS ${cvss.toFixed(1)}`))),
       p.tm ? h('p', { class: 'muted' }, `and ${plural(p.tm, 'more vulnerable package', 'more vulnerable packages')}`) : null);
@@ -632,6 +653,8 @@ export async function mountExplore(root: HTMLElement, initial: string | undefine
       total > names.length ? h('span', { class: 'muted' }, `+${count.format(total - names.length)}`) : null);
     return h('div', { class: 'trace' },
       h('div', { class: 'section-title' }, 'Where it passes on'),
+      h('p', { class: 'muted small' }, 'Counted along the inferred exposure paths, so these numbers rest on '
+        + 'the same inference: a release counts here when its path runs through this package.'),
       latest
         ? h('div', {},
           h('p', {}, `Through its latest release (${p.v}): ${plural(latest, 'release', 'releases')}`

@@ -100,6 +100,8 @@ On 2026-12-10 the DataFrame engine took 386 seconds on 1 core, 219 on 2, 133 on 
 
 `web/` is a static site with three views: the findings as charts, read from the committed CSVs in `results/`; an explorable dependency graph of the 2,000 most central packages by PageRank, with a lookup for any PyPI package that shows where its exposure comes from and which packages it passes it on to; and an ecosystem map of every linked package, grouped into clusters of packages used together.
 
+The exposure paths in the lookup are inferred. deps.dev lists every package in a release's resolved graph with its version and shortest depth, but not which package pulled each one in, so `analysis/export_web.py` works up from the vulnerable package and picks each parent by the evidence available, in four tiers: (1) a shallower package whose own resolved release has the same version of the child; (2) the same, from a package at the same depth or deeper, since the real path can be longer than the shortest one; (3) a shallower package whose resolved release was not downloaded, so its version of the child is unknown; (4) a shallower package that resolves another version, picked by PageRank. Steps from tiers 3 and 4 carry a "?" on the site, and the "passes it on" counts follow the same paths.
+
 ### Run the site
 
 It needs Node.js 24 (pinned in `web/mise.toml`). The data it reads is committed, so nothing else has to run first:
