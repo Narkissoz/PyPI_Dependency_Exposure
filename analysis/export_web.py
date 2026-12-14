@@ -71,28 +71,50 @@ def trace_targets(s):
 
 def trace_parents(spark, s, targets, edges, influence, staging):
     """How each vulnerable package reaches a release. The dependency rows give every package in a
-    release's resolved graph with its depth, but not which package pulled it in. So, working up
-    from the vulnerable package, its parent is a package in the same resolved graph, at a smaller
-    depth, whose latest release depends on it directly; the deepest such, then the highest PageRank.
-    (Only the dependencies of latest releases are known, so an older parent version is assumed to
-    depend on the same packages.) Each parent comes with the version the release resolves.
-    Each level is written to staging/trace_parents/level=<i> and read back, which keeps the query
-    plan from growing with every level. A chain ends at depth 1."""
-    graph_path, frontier_path = staging/'trace_graph', staging/'trace_frontier'
-    (s['links'].where((F.col('pos') == 1) & (F.col('dep_system') == 'PYPI'))
-     .join(targets.where(F.col('depth') > 1).select('name').distinct(), 'name', 'left_semi')
+    release's resolved graph with its version and depth, but not which package pulled it in. So,
+    working up from the vulnerable package X at version V, its parent is a package in the same
+    resolved graph, at a smaller depth, whose latest release depends on X directly. Among those:
+
+    1. the deepest, since a parent pulls X in one level below itself, so X's depth points at it;
+    2. then one whose own latest release resolves X to the same version V. Two parents can both
+       depend on X while only one holds it at V: requests-html resolves urllib3 1.26.20 through
+       pyppeteer, which keeps urllib3 below 2, not through requests, which resolves urllib3 2.8.0;
+    3. then the highest PageRank, then the name.
+
+    When no parent resolves V, the rule falls back to PageRank. (Only the dependencies of latest
+    releases are known, so an older parent version is assumed to depend on the same packages.)
+    Each parent comes with the version the release resolves, which is the version its own parent
+    is matched against at the next level. Each level is written to staging/trace_parents/level=<i>
+    and read back, which keeps the query plan from growing with every level. A chain ends at
+    depth 1. Rows: name (the release), node and version (the package and the version the release
+    resolves), parent, parent_depth and parent_version."""
+    graph_path, own_path = staging/'trace_graph', staging/'trace_own'
+    frontier_path = staging/'trace_frontier'
+    latest_links = s['links'].where((F.col('pos') == 1) & (F.col('dep_system') == 'PYPI'))
+    (latest_links.join(targets.where(F.col('depth') > 1).select('name').distinct(), 'name', 'left_semi')
      .groupBy('name', F.col('dep').alias('parent'))
      .agg(F.min('depth').alias('parent_depth'), F.max('dep_version').alias('parent_version'))
      .write.mode('overwrite').parquet(str(graph_path)))
     graph = spark.read.parquet(str(graph_path))
     links_to = edges.select(F.col('src').alias('parent'), F.col('dst').alias('node'))
+    # The version of each direct dependency in its dependent's own latest resolved graph.
+    (latest_links.select(F.col('name').alias('parent'), F.col('dep').alias('node'),
+                         F.col('dep_version').alias('version'))
+     .join(links_to, ['parent', 'node'], 'left_semi').distinct()
+     .withColumn('same_version', F.lit(1))
+     .write.mode('overwrite').parquet(str(own_path)))
+    own = spark.read.parquet(str(own_path))
     rank = influence.select(F.col('name').alias('parent'), F.col('pagerank_rank').alias('rank'))
-    best = Window.partitionBy('name', 'node').orderBy(
-        F.col('parent_depth').desc(), F.col('rank').asc_nulls_last(), 'parent')
+    best = Window.partitionBy('name', 'node', 'version').orderBy(
+        F.col('parent_depth').desc(), F.col('same_version').desc_nulls_last(), F.col('rank').asc_nulls_last(),
+        'parent')
     out = staging/'trace_parents'
     if out.exists():
         shutil.rmtree(out)
-    frontier = targets.where(F.col('depth') > 1).groupBy('name', F.col('affected').alias('node')).agg(F.max('depth').alias('depth'))
+    # frontier: (release, package, the version the release resolves, its depth there)
+    frontier = (targets.where(F.col('depth') > 1)
+                .groupBy('name', F.col('affected').alias('node'), F.col('affected_version').alias('version'))
+                .agg(F.max('depth').alias('depth')))
     level = 0
     while True:
         frontier.write.mode('overwrite').parquet(str(frontier_path))
@@ -101,14 +123,17 @@ def trace_parents(spark, s, targets, edges, influence, staging):
             break
         level += 1
         (frontier.join(graph, 'name').where(F.col('parent_depth') < F.col('depth'))
-         .join(links_to, ['parent', 'node'], 'left_semi').join(rank, 'parent', 'left')
+         .join(links_to, ['parent', 'node'], 'left_semi')
+         .join(own, ['parent', 'node', 'version'], 'left')
+         .join(rank, 'parent', 'left')
          .withColumn('k', F.row_number().over(best)).where(F.col('k') == 1)
-         .select('name', 'node', 'parent', 'parent_depth', 'parent_version')
+         .select('name', 'node', 'version', 'parent', 'parent_depth', 'parent_version')
          .write.mode('overwrite').parquet(str(out/f'level={level}')))
         chosen = spark.read.parquet(str(out/f'level={level}'))
         # Depth falls at every level, so this ends; a node reached at two depths is kept at the deeper.
         frontier = (chosen.where(F.col('parent_depth') > 1)
-                    .groupBy('name', F.col('parent').alias('node')).agg(F.max('parent_depth').alias('depth')))
+                    .groupBy('name', F.col('parent').alias('node'), F.col('parent_version').alias('version'))
+                    .agg(F.max('parent_depth').alias('depth')))
         print(f'trace level {level}: {chosen.count():,} parents found', flush=True)
 
 
@@ -117,20 +142,23 @@ def exposure_traces(staging, latest):
     up       its exposure chains, each a list of hops (name, version the release resolves, 1 if that
              is the package's latest version), from its direct dependency down to the vulnerable one
     spread   {version: releases whose chain runs through that version of the package}
-    direct   {version: those of them that depend on the package directly}"""
+    direct   {version: those of them that depend on the package directly}
+    A hop's parent is looked up by the package and the version the release resolves, as
+    trace_parents chose it."""
     targets = pq.read_table(staging/'trace_targets').to_pandas()
     parents = pq.read_table(staging/'trace_parents').to_pandas().sort_values('parent_depth')
     # A node traced at two levels keeps the deeper parent (the later row wins).
-    parent_of = {(n, c): (p, d, v) for n, c, p, d, v in
-                 parents[['name', 'node', 'parent', 'parent_depth', 'parent_version']].itertuples(index=False)}
+    parent_of = {(n, c, cv): (p, d, v) for n, c, cv, p, d, v in
+                 parents[['name', 'node', 'version', 'parent', 'parent_depth', 'parent_version']]
+                 .itertuples(index=False)}
     up = defaultdict(list)
     spread, direct = defaultdict(lambda: defaultdict(set)), defaultdict(lambda: defaultdict(set))
     for root, affected, version, advisories, score, depth in targets[
             ['name', 'affected', 'affected_version', 'advisories', 'max_score', 'depth']].itertuples(index=False):
-        hops, node, level = [(affected, version)], affected, depth
-        while level > 1 and (root, node) in parent_of:
-            node, level, v = parent_of[(root, node)]
-            hops.append((node, v))
+        hops, node, node_version, level = [(affected, version)], affected, version, depth
+        while level > 1 and (root, node, node_version) in parent_of:
+            node, level, node_version = parent_of[(root, node, node_version)]
+            hops.append((node, node_version))
         hops.reverse()                        # first the package the release depends on, last the vulnerable one
         complete = level <= 1
         chain = [[n, v, 1 if latest.get(n) == v else 0] for n, v in hops]
