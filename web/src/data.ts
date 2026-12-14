@@ -12,10 +12,18 @@
 //   ub top dependents by PageRank (dd says how many there are)
 //   t  exposure chains: [vulnerable package, its version, advisories, highest CVSS or null,
 //      hops, 1 if complete]. The hops run from the package this release depends on directly down
-//      to the vulnerable one, each [name, version this release resolves, 1 if that is the latest];
-//      an incomplete chain could not be traced all the way up.
+//      to the vulnerable one, each [name, version this release resolves, 1 if that is the latest,
+//      tier]. deps.dev does not record which package pulled another in, so the chain is inferred
+//      (analysis/export_web.py, trace_parents), and the tier is the evidence a hop was chosen by
+//      as the parent of the next one: 1 its version resolves the next hop's version, at a smaller
+//      depth; 2 the same, at the same depth or deeper (the real path can be longer than the
+//      shortest one deps.dev records); 3 its version was not downloaded, so that is unknown;
+//      4 it resolves another version, and was picked by PageRank. The vulnerable package's own
+//      hop is 1. A chain can be longer than the vulnerable package's depth; an incomplete one
+//      could not be traced all the way up. Records from before the tiers have three-item hops.
 //   tm chains left out of `t`
-//   o  passes exposure on, split by the version of this package the exposed releases resolve:
+//   o  passes exposure on, split by the version of this package the exposed releases resolve
+//      (counted along the inferred chains in `t`, so it rests on the same inference):
 //      l  [releases exposed through the latest version, of which depend on it directly]
 //      ol [the same through older versions]
 //      tl, to  top of each group by PageRank
@@ -45,7 +53,9 @@ export interface PackageRecord {
   o?: { l: [number, number]; ol: [number, number]; tl: string[]; to: string[]; ov: [string, number][] };
 }
 
-export type Hop = [name: string, version: string, latest: 0 | 1];
+/** Evidence for a hop as the parent of the next one; see `t` above. */
+export type HopTier = 1 | 2 | 3 | 4;
+export type Hop = [name: string, version: string, latest: 0 | 1, tier?: HopTier];
 export type TraceRow = [affected: string, version: string, advisories: number, cvss: number | null,
   hops: Hop[], complete: 0 | 1];
 /** A package is a "vulnerable package" in the drawing only if its own code has an advisory. */
